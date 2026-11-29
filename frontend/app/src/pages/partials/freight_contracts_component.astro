@@ -12,10 +12,10 @@ import {
 import { get_characters_statistics, get_contracts_stats } from '@helpers/api.minmatar.org/freights'
 import { query_string } from '@helpers/string'
 import { from_now_diff } from '@helpers/date'
-import { get_request_user } from '@helpers/request_user'
+import { get_request_user, set_viewer_cache_headers } from '@helpers/request_user'
 
 const { auth_token } = get_request_user(Astro)
-Astro.response.headers.set('Cache-Control', 'private, no-store')
+set_viewer_cache_headers(Astro)
 const history = Boolean(JSON.parse(Astro.url.searchParams.get('is_history') ?? 'false'))
 const location_name = Astro.url.searchParams.get('location_name')
 

@@ -3,7 +3,7 @@ import { i18n, t_key } from '@helpers/i18n'
 const { t, lang, translatePath } = i18n(Astro.url)
 
 import type { StructureLocationDetail, StructureLocationModule } from '@dtypes/api.minmatar.org'
-import { get_request_user } from '@helpers/request_user'
+import { get_request_user, set_viewer_cache_headers } from '@helpers/request_user'
 import { HTTP_404_Not_Found } from '@helpers/http_responses'
 import { get_structure_location } from '@helpers/api.minmatar.org/structure_locations'
 import { get_item_icon, get_player_icon } from '@helpers/eve_image'
@@ -19,7 +19,7 @@ try {
     detail = null
 }
 if (!detail) return HTTP_404_Not_Found()
-Astro.response.headers.set('Cache-Control', 'private, no-store')
+set_viewer_cache_headers(Astro)
 
 const rigs = detail.fitting.filter((m) => m.slot === 'rig')
 const services = detail.fitting.filter((m) => m.slot === 'service')

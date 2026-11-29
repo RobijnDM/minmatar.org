@@ -51,6 +51,18 @@ export function get_request_user(astro: AstroLike): RequestUser {
     return astro.locals[LOCALS_KEY]
 }
 
+/**
+ * Cache headers for a response that differs by who is asking (shadow freight).
+ * A signed-in response is never stored. A signed-out one stays cacheable, and
+ * `Vary: Cookie` stops a cache reusing it once the visitor signs in.
+ */
+export function set_viewer_cache_headers(astro: AstroLike & { response: { headers: Headers } }) {
+    astro.response.headers.append('Vary', 'Cookie')
+
+    if (get_request_user(astro).auth_token)
+        astro.response.headers.set('Cache-Control', 'private, no-store')
+}
+
 /** The guest (friend) session, which uses its own cookie. */
 export function get_guest_user(astro: AstroLike): RequestUser {
     return read_request_user(astro.cookies.has('guest_auth_token') ? astro.cookies.get('guest_auth_token')?.value : undefined)

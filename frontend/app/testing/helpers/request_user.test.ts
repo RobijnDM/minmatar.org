@@ -2,7 +2,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ANONYMOUS_USER, get_guest_user, get_request_user, read_request_user } from '@helpers/request_user'
+import {
+    ANONYMOUS_USER,
+    get_guest_user,
+    get_request_user,
+    read_request_user,
+    set_viewer_cache_headers,
+} from '@helpers/request_user'
 import { login_redirect, login_url } from '@helpers/http_responses'
 
 const SRC = join(__dirname, '../../src')
@@ -74,6 +80,35 @@ describe('get_request_user', () => {
 
         expect(get_request_user(request)).toBe(ANONYMOUS_USER)
         expect(get_guest_user(request).auth_token).toBe(guest)
+    })
+})
+
+describe('set_viewer_cache_headers', () => {
+    function headers_for(cookies: Record<string, string>) {
+        const request = { ...astro(cookies), response: { headers: new Headers() } }
+        set_viewer_cache_headers(request)
+        return request.response.headers
+    }
+
+    it('never stores a signed-in response', () => {
+        const headers = headers_for({ auth_token: token({ user_id: 42 }) })
+
+        expect(headers.get('Cache-Control')).toBe('private, no-store')
+        expect(headers.get('Vary')).toBe('Cookie')
+    })
+
+    it('leaves a signed-out response cacheable, apart from signed-in ones', () => {
+        const headers = headers_for({})
+
+        expect(headers.has('Cache-Control')).toBe(false)
+        expect(headers.get('Vary')).toBe('Cookie')
+    })
+
+    it('keeps an existing Vary header', () => {
+        const request = { ...astro(), response: { headers: new Headers({ Vary: 'Accept-Encoding' }) } }
+        set_viewer_cache_headers(request)
+
+        expect(request.response.headers.get('Vary')).toBe('Accept-Encoding, Cookie')
     })
 })
 
