@@ -5,6 +5,9 @@ from eveonline.models import EveCorporationContract, EveLocation
 
 FREIGHT_CORPORATION_ID = 98705678
 FREIGHT_CONTRACT_TYPE = "courier"
+# The tribe group that hauls freight contracts; its settings switch the
+# freight Discord posts on (tribes.TribeGroup.freight_*).
+FREIGHT_TRIBE_GROUP_CODE = "supply.freighters"
 
 
 class FreightContractQuerySet(models.QuerySet):
@@ -162,3 +165,16 @@ class EveFreightRoute(models.Model):
             else "Unknown"
         )
         return f"{origin_name} -> {dest_name}"
+
+
+class FreightContractAnnouncement(models.Model):
+    """A courier contract already posted to the freight group's channel.
+
+    Claimed before the post so two syncs can't both announce it.
+    """
+
+    contract_id = models.BigIntegerField(primary_key=True)
+    announced_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Contract {self.contract_id} announced"
