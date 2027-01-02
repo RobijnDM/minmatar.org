@@ -105,6 +105,38 @@ test('a pilot sells LP from a corporation, and the LP desk says which', async ({
     await page.getByLabel('LP to sell').waitFor()
 })
 
+// Before the seller below says the LP was sent: after that, a claim can't be released.
+test('the LP desk asks in a pop-up before it releases a claim or cancels an order @phone', async ({ visit }) => {
+    const { page } = await visit('admin', DESK, { width: 'phone', expect_status: 200 })
+    // Answered here: the order stays as it was for the other tests.
+    const sent = []
+    await page.route(/\/api\/industry\/loyalty\/orders\/\d+(\/claim)?$/, (route) => {
+        sent.push(route.request().method())
+        return route.fulfill({ json: {} })
+    })
+    const actions = page.locator('.loyalty-lanes__card').filter({ has: page.locator('.loyalty-lanes__claimer') }).first().getByRole('button', { name: 'Actions' })
+    const ask = async (name, text, shot_name) => {
+        await actions.click()
+        await page.getByRole('button', { name, exact: true }).click()
+        const dialog = page.getByRole('dialog').filter({ hasText: text })
+        await dialog.getByText(/^#\d+ · [\d,]+ LP · /).waitFor()
+        await shot(page, shot_name)
+        return dialog
+    }
+
+    const kept = await ask('Cancel order', 'The order is cancelled and will not be filled.', 'desk-cancel-phone')
+    await no_sideways_scroll(page)
+    await page.keyboard.press('Escape')
+    await kept.waitFor({ state: 'hidden' })
+    assert.deepEqual(sent, [])
+
+    const release = await ask('Release claim', 'Every claim on it is removed, and the order reopens.', 'desk-release-phone')
+    await Promise.all([page.waitForEvent('load'), release.getByRole('button', { name: 'Release claim' }).click()])
+    const cancel = await ask('Cancel order', 'The order is cancelled and will not be filled.', 'desk-cancel-again-phone')
+    await Promise.all([page.waitForEvent('load'), cancel.getByRole('button', { name: 'Cancel order' }).click()])
+    assert.deepEqual(sent, ['DELETE', 'PATCH'])
+})
+
 test('a pilot with a buyer copies where to send the LP, then says it was sent', async ({ visit }) => {
     const { page } = await visit('fc', SELL, { expect_status: 200 })
     await heading(page, /Send your LP by/)

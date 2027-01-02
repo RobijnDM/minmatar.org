@@ -5,6 +5,7 @@
  * set_status, ...) through the enclosing x-data scope.
  */
 import { i18n } from '@helpers/i18n'
+import { number_thousand_separator } from '@helpers/numbers'
 import type { LoyaltyMarketOrder } from '@dtypes/api.minmatar.org'
 import ActionMenu from '@components/blocks/ActionMenu.astro'
 import ActionMenuItem from '@components/blocks/ActionMenuItem.astro'
@@ -51,6 +52,12 @@ const can_release = (
     || (order.status === 'open' && quantity_claimed > 0)
 ) && (can_manage_buyback || has_own_claim)
 const show_manager_settle = can_manage_buyback
+
+/** Asks in the site's pop-up, then runs `action` on the order book; Cancel goes back to the menu's button. */
+const ask_first = (action: string, confirm: { action_label: string; consequence: string; cancel_label?: string }) => {
+    const target = [`#${order.id}`, `${number_thousand_separator(order.quantity)} LP`, order.created_by_name].filter(Boolean).join(' · ')
+    return `close(); $nextTick(() => $refs.trigger?.focus()); show_destructive_confirm(${JSON.stringify({ ...confirm, target })}).then((accepted) => accepted && ${action})`
+}
 const show_actions = is_logged_in && can_act && (
     can_claim
     || can_cancel
@@ -103,9 +110,11 @@ const show_actions = is_logged_in && can_act && (
         )}
         {can_release && (
             <ActionMenuItem
-                confirm_label={t('industry.loyalty.action.confirm_release')}
                 x-bind:disabled="busy"
-                x-on:click={`release_claim(${order.id}); close()`}
+                x-on:click={ask_first(`release_claim(${order.id})`, {
+                    action_label: t('industry.loyalty.action.release_claim'),
+                    consequence: t(can_manage_buyback ? 'industry.loyalty.action.release_all_consequence' : 'industry.loyalty.action.release_own_consequence'),
+                })}
             >
                 {t('industry.loyalty.action.release_claim')}
             </ActionMenuItem>
@@ -113,9 +122,12 @@ const show_actions = is_logged_in && can_act && (
         {can_cancel && (
             <ActionMenuItem
                 variant="danger"
-                confirm_label={t('industry.loyalty.action.confirm_cancel')}
                 x-bind:disabled="busy"
-                x-on:click={`set_status(${order.id}, 'cancelled'); close()`}
+                x-on:click={ask_first(`set_status(${order.id}, 'cancelled')`, {
+                    action_label: t('industry.loyalty.action.cancel_order'),
+                    consequence: t('industry.loyalty.action.confirm_cancel'),
+                    cancel_label: t('industry.loyalty.action.keep_order'),
+                })}
             >
                 {t('industry.loyalty.action.cancel_order')}
             </ActionMenuItem>

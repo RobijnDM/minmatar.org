@@ -1,6 +1,6 @@
 // A plain ActionMenu's arrow stays beside its label, however short (a pilot
 // called "Bear" on an opened fit). Needs a real browser: jsdom has no layout.
-// Data: the LP desk's seeded orders, in _lp_purchases.py.
+// Data: the LP desk's seeded orders, in _lp_purchases.py, and a pending buyback order, in _buyback.py.
 
 import { assert, test } from '../harness.mjs'
 
@@ -19,8 +19,8 @@ test('a short menu label keeps its arrow beside it', async ({ visit }) => {
 })
 
 test('the first press of a two-step item focuses its confirm, and Escape cancels it', async ({ visit }) => {
-    const { page } = await visit('admin', '/industry/loyalty/desk/', { expect_status: 200 })
-    const trigger = page.locator('.action-menu > button').filter({ hasText: 'Actions', visible: true }).first()
+    const { page } = await visit('admin', '/market/buyback/history/', { expect_status: 200 })
+    const trigger = page.getByRole('button', { name: /^Actions for order/ }).filter({ visible: true }).first()
     const first_step = page.locator('.action-menu-item__confirm > button:not(.is-confirm)').filter({ visible: true }).first()
     const confirm = page.locator('.action-menu-item.is-confirm').filter({ visible: true })
 
