@@ -3563,7 +3563,7 @@ export const ui = {
         'fitting_buy.read_only': 'View only — only the owner can edit this order.',
         'fitting_buy.remove': 'Remove',
         'fitting_buy.delete_order': 'Delete order',
-        'fitting_buy.confirm_delete_order': 'Delete this order?',
+        'fitting_buy.delete_consequence': 'The purchase list, stock and prices you entered go with it.',
         'fitting_buy.purchase_list_too_large': 'Purchase list has {count} types. EVE Multibuy allows at most 100 — split this into smaller orders.',
         'fitting_buy.unresolved_stock': 'Unrecognized stock names',
         'fitting_buy.no_items': 'Building purchase list…',

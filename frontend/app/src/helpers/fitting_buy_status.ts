@@ -1,4 +1,5 @@
 import type { TagColors } from '@dtypes/layout_components'
+import type { FittingBuyOrderDetail } from '@helpers/api.minmatar.org/fitting_buy_orders'
 
 export const FITTING_BUY_STATUSES = [
     'draft',
@@ -60,4 +61,20 @@ export function fitting_buy_status_color(status: string): TagColors {
             return _exhaustive
         }
     }
+}
+
+const NAMED_FITS = 3
+
+/** The order by its fits ("4 Torpedo Typhoon"): inside an industry order its own number would read as that order's. */
+export function fitting_buy_order_name(
+    order: { id: number; lines: Pick<FittingBuyOrderDetail['lines'][number], 'fitting_name' | 'quantity'>[] },
+    t: (k: string) => string,
+): string {
+    if (order.lines.length === 0)
+        return t('fitting_buy.order_id').replace('{id}', () => String(order.id))
+    const names = order.lines.slice(0, NAMED_FITS).map((line) => `${line.quantity} ${line.fitting_name}`).join(', ')
+    const more = order.lines.length - NAMED_FITS
+    return more > 0
+        ? t('fitting_buy.landed_more').replace('{names}', () => names).replace('{count}', String(more))
+        : names
 }

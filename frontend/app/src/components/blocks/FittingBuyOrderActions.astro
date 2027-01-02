@@ -2,6 +2,8 @@
 import { i18n } from '@helpers/i18n'
 const { t } = i18n(Astro.url)
 
+import { destructive_confirm_attributes } from '@helpers/confirm_dialog'
+
 import ActionMenu from '@components/blocks/ActionMenu.astro'
 import ActionMenuItem from '@components/blocks/ActionMenuItem.astro'
 
@@ -9,6 +11,8 @@ interface Props {
     is_owner: boolean
     show: boolean
     partial_base: string
+    /** What the delete pop-up says goes: "4 Torpedo Typhoon". */
+    order_name: string
     can_complete?: boolean
     [propName: string]: any
 }
@@ -17,6 +21,7 @@ const {
     is_owner,
     show,
     partial_base,
+    order_name,
     can_complete = false,
     ...attributes
 } = Astro.props
@@ -47,13 +52,17 @@ delete attributes.class
             )}
             <ActionMenuItem
                 variant="danger"
-                confirm_label={t('fitting_buy.confirm_delete_order')}
                 hx-post={partial_base}
                 hx-vals={JSON.stringify({ action: 'delete_order' })}
                 hx-target="#fitting-buy-order"
                 hx-swap="outerHTML"
                 hx-indicator=".loader"
-                x-on:click.stop
+                x-on:click="close(); $nextTick(() => $refs.trigger?.focus())"
+                {...destructive_confirm_attributes({
+                    action_label: t('fitting_buy.delete_order'),
+                    target: order_name,
+                    consequence: t('fitting_buy.delete_consequence'),
+                })}
             >
                 {t('fitting_buy.delete_order')}
             </ActionMenuItem>

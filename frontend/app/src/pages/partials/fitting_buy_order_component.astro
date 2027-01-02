@@ -29,7 +29,7 @@ import {
     type FittingBuyOrderDetail,
 } from '@helpers/api.minmatar.org/fitting_buy_orders'
 import { counted, toast_trigger } from '@helpers/toast'
-import { is_fitting_buy_complete } from '@helpers/fitting_buy_status'
+import { fitting_buy_order_name, is_fitting_buy_complete } from '@helpers/fitting_buy_status'
 
 let order: FittingBuyOrderDetail | null = null
 let error_message: string | false = false
@@ -430,6 +430,7 @@ const guide_steps = [
     is_owner={is_owner}
     show={!!order}
     partial_base={PARTIAL_BASE}
+    order_name={order ? fitting_buy_order_name(order, t) : ''}
     can_complete={can_complete_order}
 />
 </>
