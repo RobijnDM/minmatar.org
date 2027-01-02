@@ -4,7 +4,7 @@ pickers and sending invites. See docs/fleets/private-fleets.md."""
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import List
+from typing import List, Optional
 
 from django.db.models import Q
 
@@ -24,6 +24,7 @@ from fleets.endpoints.private.schemas import (
     InviteWave,
     OnboardingCount,
     PickCount,
+    RepingRequest,
     RepingResponse,
     ResolveNamesRequest,
     ResolveNamesResponse,
@@ -41,11 +42,11 @@ from fleets.helpers.private_fleet_discord import (
     thread_url,
 )
 from fleets.helpers.private_fleets import (
-    REPING_COOLDOWN,
     PrivateFleetError,
     invite_blocks,
     invite_totals,
     onboarding_counts,
+    reping_cooldown,
     reping_no_answers,
     resolve_invite_names,
     seats_by_hull,
@@ -88,9 +89,24 @@ def can_manage_invites(user, fleet: EveFleet) -> bool:
     return fleet.invite_only and sees_every_private_fleet(user)
 
 
+def can_change_pilots(user, fleet: EveFleet) -> bool:
+    """Who takes ships and pilots off, and expires invites. On an allied
+    FC's fleet any of our FCs may invite, but only who posted it and
+    Strategic FCs do this."""
+    if fleet.status != "pending" or not can_manage_invites(user, fleet):
+        return False
+    return (
+        not fleet.ally_fleet
+        or user.is_superuser
+        or is_fleet_fc(user, fleet)
+        or sees_every_private_fleet(user)
+    )
+
+
 def can_reping(user, fleet: EveFleet) -> bool:
-    """Re-ping is for private fleets, and only Strategic FCs send it."""
-    return fleet.invite_only and sees_every_private_fleet(user)
+    """Re-ping the pilots who haven't answered: whoever invites them, until
+    the fleet starts."""
+    return fleet.status == "pending" and can_manage_invites(user, fleet)
 
 
 def can_see_owners(user, fleet: EveFleet) -> bool:
@@ -212,7 +228,9 @@ def get_fleet_invites(request, fleet_id: int):
         )
     )
     invites = list(
-        EveFleetInvite.objects.filter(eve_fleet=fleet).select_related("wave")
+        EveFleetInvite.objects.unexpired()
+        .filter(eve_fleet=fleet)
+        .select_related("wave")
     )
     user_ids = [i.user_id for i in invites]
     mains = primary_characters_for_users(user_ids)
@@ -302,7 +320,7 @@ def get_fleet_invites(request, fleet_id: int):
         targets=[ShipTargetProgress(**row) for row in target_progress(fleet)],
         sending=sending_wave(fleet) is not None,
         reping_available_at=(
-            max(reminded) + REPING_COOLDOWN if reminded else None
+            max(reminded) + reping_cooldown(fleet) if reminded else None
         ),
         can_see_leak_trace=leak_trace,
         can_see_owners=can_see_owners(request.user, fleet),
@@ -347,6 +365,7 @@ def _preview_response(
             for bucket, counts in (onboarding or {}).items()
         ],
         already_invited=preview["already_invited"],
+        removed=preview["removed"],
         new=len(preview["new_user_ids"]),
         will_dm=preview["will_dm"],
         no_discord=len(preview["no_discord_user_ids"]),
@@ -410,14 +429,18 @@ def post_wave(request, fleet_id: int, payload: WaveRequest):
     )
 
 
-def post_reping(request, fleet_id: int):
+def post_reping(
+    request, fleet_id: int, payload: Optional[RepingRequest] = None
+):
     fleet = _private_fleet(request, fleet_id)
     if isinstance(fleet, tuple):
         return fleet
     if not can_reping(request.user, fleet):
         return 403, None
     try:
-        pilots = reping_no_answers(fleet)
+        pilots = reping_no_answers(
+            fleet, payload.invite_ids if payload else None
+        )
     except PrivateFleetError as exc:
         return exc.status_code, ErrorResponse(detail=str(exc))
     return 202, RepingResponse(pilots=pilots)
@@ -656,9 +679,9 @@ ROUTES = (
                 **_ERRORS,
             },
             "description": (
-                "DM everyone who hasn't answered once more. Private fleets "
-                "only, sent by a Strategic FC. At most once every 15 "
-                "minutes per fleet."
+                "DM the pilots who haven't answered once more: these "
+                "invites, or all of them. Each pilot at most once every 15 "
+                "minutes, and once a day on a standard fleet."
             ),
         },
         post_reping,

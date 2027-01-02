@@ -32,7 +32,7 @@ def _sit_out(invite):
 
 def _my_invite(request, fleet_id: int):
     return (
-        EveFleetInvite.objects.select_related("eve_fleet")
+        EveFleetInvite.objects.select_related("eve_fleet", "user")
         .filter(eve_fleet_id=fleet_id, user_id=request.user.pk)
         .first()
     )

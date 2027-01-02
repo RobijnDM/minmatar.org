@@ -53,7 +53,9 @@ def _has_signups(fleet: EveFleet) -> bool:
     return (
         fleet.role_volunteers.exists()
         or fleet.ship_volunteers.exists()
-        or fleet.invites.filter(answer=EveFleetInvite.ANSWER_IN).exists()
+        or fleet.invites.live()
+        .filter(answer=EveFleetInvite.ANSWER_IN)
+        .exists()
     )
 
 

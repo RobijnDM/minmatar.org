@@ -108,6 +108,8 @@ It doesn't stop a message: the sender checks who may get one.
 | `dual_citizens.not_one` | Their CEO, once for each flag, when the pilot says they aren't one, in their own words | Discord (on) |
 | `fleets.closed` | The FC, when tracking stops | Web (on), Eve mail (on) |
 | `fleets.cancelled` | Each pilot who signed up for a fleet on the site, once, when the FC cancels it (`fleets/helpers/cancel_notice.py`, Fleet page button). Never sent before a fleet | Discord (on) |
+| `fleets.another_ship` | A pilot on an upcoming fleet, when its FC takes their ships off and asks for another (`fleets/helpers/pilot_actions.py`, [remove and expire](../fleets/private-fleets.md#remove-and-expire)) | Discord (on) |
+| `fleets.removed` | A pilot the FC took off an upcoming fleet, with the FC's note (same helper) | Discord (on) |
 | `fleets.ships_picked` | Each pilot who said I'm coming before the fleet had ships, once, when the FC picks them (`fleets/helpers/coming.py`, Pick your ship button) | Discord (on) |
 | `fleets.media_request` | The pilot who shared a fleet video, the FC and the media team, when a pilot in it asks to be muted or removed (`fleets/helpers/media.py`) | Discord (on) |
 | `fleets.scout_report` | The fleet's FC, for each report Recon sends on what the FC asked them to watch (`fleets/helpers/scouting.py`, [scouting](../fleets/scouting.md)) | Discord (on) |

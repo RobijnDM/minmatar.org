@@ -6386,6 +6386,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fleets/{fleet_id}/invites/expire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Expire Invites
+         * @description End the invites nobody answered: these, or all of them. They don't count toward the weekly cap any more.
+         */
+        post: operations["fleets_endpoints_private_pilots_post_expire_invites"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fleets/{fleet_id}/invites/me/in": {
         parameters: {
             query?: never;
@@ -6457,7 +6477,7 @@ export interface paths {
         put?: never;
         /**
          * Post Reping
-         * @description DM everyone who hasn't answered once more. Private fleets only, sent by a Strategic FC. At most once every 15 minutes per fleet.
+         * @description DM the pilots who haven't answered once more: these invites, or all of them. Each pilot at most once every 15 minutes, and once a day on a standard fleet.
          */
         post: operations["fleets_endpoints_private_invites_post_reping"];
         delete?: never;
@@ -6480,6 +6500,26 @@ export interface paths {
          * @description Match a paste of primary character names or Discord usernames to pilots for the Invite pilots dialog.
          */
         post: operations["fleets_endpoints_private_invites_post_resolve_names"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fleets/{fleet_id}/invites/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Restore Invites
+         * @description Undo an expiry. Leaves out pilots another standard fleet invited meanwhile.
+         */
+        post: operations["fleets_endpoints_private_pilots_post_restore_invites"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6884,6 +6924,66 @@ export interface paths {
         get: operations["fleets_endpoints_fleet_get_fleet_participants_get_fleet_participants"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fleets/{fleet_id}/pilots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fleet Pilots
+         * @description Who is coming, one row per player with their ships. Who manages the fleet's invites also gets who hasn't answered, who is out, and each invite.
+         */
+        get: operations["fleets_endpoints_private_pilots_get_fleet_pilots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fleets/{fleet_id}/pilots/another-ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Another Ship
+         * @description Take these pilots' ships, or these ships, off an upcoming fleet and ask the pilots for another over Discord. They stay invited.
+         */
+        post: operations["fleets_endpoints_private_pilots_post_another_ship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fleets/{fleet_id}/pilots/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Remove Pilots
+         * @description Take these pilots off an upcoming fleet and tell them over Discord. They can't join it or be invited to it again.
+         */
+        post: operations["fleets_endpoints_private_pilots_post_remove_pilots"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18627,6 +18727,27 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * AnotherShipRequest
+         * @description Pilots, for all their ships, or single ships.
+         */
+        AnotherShipRequest: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * User Ids
+             * @default []
+             */
+            user_ids?: number[];
+            /**
+             * Volunteer Ids
+             * @default []
+             */
+            volunteer_ids?: number[];
+        };
         /** AnswerInput */
         AnswerInput: {
             /** Question Key */
@@ -29182,6 +29303,8 @@ export interface components {
             my_invite_source?: string | null;
             /** My Invite Wave */
             my_invite_wave?: number | null;
+            /** My Join Block */
+            my_join_block?: string | null;
             /** Objective */
             objective?: string | null;
             /**
@@ -30344,6 +30467,11 @@ export interface components {
         ExitSurveySubmitResponse: {
             /** Ok */
             ok: boolean;
+        };
+        /** ExpireInvitesRequest */
+        ExpireInvitesRequest: {
+            /** Invite Ids */
+            invite_ids?: number[] | null;
         };
         /** ExportAcceptRequest */
         ExportAcceptRequest: {
@@ -33335,6 +33463,124 @@ export interface components {
             start: string;
         };
         /**
+         * FleetPilot
+         * @description One player on a fleet, by their primary character.
+         */
+        FleetPilot: {
+            /** Answered At */
+            answered_at?: string | null;
+            /** Asked Seat Id */
+            asked_seat_id?: number | null;
+            /** Asked Ship Type Id */
+            asked_ship_type_id?: number | null;
+            /** Character Id */
+            character_id?: number | null;
+            /** Character Name */
+            character_name: string;
+            /**
+             * Confidence
+             * @default
+             */
+            confidence?: string;
+            /** Corporation Name */
+            corporation_name?: string | null;
+            /** Dm Delivered */
+            dm_delivered?: boolean | null;
+            /** Invite Id */
+            invite_id?: number | null;
+            /** Invited At */
+            invited_at?: string | null;
+            /**
+             * Is Fc
+             * @default false
+             */
+            is_fc?: boolean;
+            /** Opened At */
+            opened_at?: string | null;
+            /** Reping At */
+            reping_at?: string | null;
+            /**
+             * Ships
+             * @default []
+             */
+            ships?: components["schemas"]["FleetPilotShip"][];
+            /**
+             * Source Kind
+             * @default
+             */
+            source_kind?: string;
+            /**
+             * Source Name
+             * @default
+             */
+            source_name?: string;
+            /** Status */
+            status: string;
+            /** User Id */
+            user_id?: number | null;
+        };
+        /**
+         * FleetPilotSeat
+         * @description A ship card.
+         */
+        FleetPilotSeat: {
+            /** Group Ids */
+            group_ids: number[];
+            /** Have */
+            have: number;
+            /** Id */
+            id: number;
+            /** Likely */
+            likely?: number | null;
+            /** Name */
+            name: string;
+            /** Pending */
+            pending?: number | null;
+            /** Ship Type Ids */
+            ship_type_ids: number[];
+            /** Short */
+            short: number;
+            /** Target */
+            target: number;
+        };
+        /** FleetPilotShip */
+        FleetPilotShip: {
+            /** Character Id */
+            character_id: number;
+            /** Character Name */
+            character_name: string;
+            /** Name */
+            name: string;
+            /**
+             * Pick Again
+             * @default false
+             */
+            pick_again?: boolean;
+            /** Seat Id */
+            seat_id?: number | null;
+            /** Ship Type Id */
+            ship_type_id: number;
+            /** Volunteer Id */
+            volunteer_id: number;
+        };
+        /** FleetPilotsResponse */
+        FleetPilotsResponse: {
+            /** Can Change */
+            can_change: boolean;
+            /** Can Manage */
+            can_manage: boolean;
+            /** Coming */
+            coming: number;
+            /** Fleet Id */
+            fleet_id: number;
+            /** Names Hidden */
+            names_hidden: boolean;
+            /** Pilots */
+            pilots: components["schemas"]["FleetPilot"][];
+            /** Seats */
+            seats: components["schemas"]["FleetPilotSeat"][];
+        };
+        /**
          * FleetPingPreviewRequest
          * @description The fleet form's fields that shape the start ping.
          */
@@ -36196,6 +36442,14 @@ export interface components {
             /** Name */
             name: string;
             timezone?: components["schemas"]["TimezoneTag"] | null;
+        };
+        /**
+         * InviteIdsResponse
+         * @description The invites that changed.
+         */
+        InviteIdsResponse: {
+            /** Invite Ids */
+            invite_ids: number[];
         };
         /** InvitePilot */
         InvitePilot: {
@@ -42724,6 +42978,11 @@ export interface components {
             /** Weekly Tops */
             weekly_tops: components["schemas"]["WeeklyTopStamp"][];
         };
+        /** PilotCountResponse */
+        PilotCountResponse: {
+            /** Pilots */
+            pilots: number;
+        };
         /** PilotDeploymentDetail */
         PilotDeploymentDetail: {
             /** Code */
@@ -46180,6 +46439,16 @@ export interface components {
              */
             reason: "no_reply" | "requirements" | "not_a_fit" | "other_corp" | "security" | "other";
         };
+        /** RemovePilotsRequest */
+        RemovePilotsRequest: {
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** User Ids */
+            user_ids: number[];
+        };
         /**
          * RepairAnalysis
          * @description Analysis of repairs to another ship
@@ -46223,6 +46492,11 @@ export interface components {
             repairs_to?: number;
             /** Ship */
             ship?: string;
+        };
+        /** RepingRequest */
+        RepingRequest: {
+            /** Invite Ids */
+            invite_ids?: number[] | null;
         };
         /** RepingResponse */
         RepingResponse: {
@@ -46775,6 +47049,11 @@ export interface components {
              * @default
              */
             note?: string;
+        };
+        /** RestoreInvitesRequest */
+        RestoreInvitesRequest: {
+            /** Invite Ids */
+            invite_ids: number[];
         };
         /**
          * RestrictedResponse
@@ -53941,6 +54220,11 @@ export interface components {
              * @default []
              */
             picks?: components["schemas"]["PickCount"][];
+            /**
+             * Removed
+             * @default 0
+             */
+            removed?: number;
             /** Will Dm */
             will_dm: number;
         };
@@ -70354,6 +70638,55 @@ export interface operations {
             };
         };
     };
+    fleets_endpoints_private_pilots_post_expire_invites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fleet_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpireInvitesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteIdsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     fleets_endpoints_private_answers_post_my_invite_in: {
         parameters: {
             query?: never;
@@ -70515,7 +70848,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RepingRequest"] | null;
+            };
+        };
         responses: {
             /** @description Accepted */
             202: {
@@ -70601,6 +70938,55 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    fleets_endpoints_private_pilots_post_restore_invites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fleet_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreInvitesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteIdsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Not Found */
             404: {
@@ -71492,6 +71878,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FleetParticipantsResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    fleets_endpoints_private_pilots_get_fleet_pilots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fleet_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetPilotsResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    fleets_endpoints_private_pilots_post_another_ship: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fleet_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnotherShipRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCountResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    fleets_endpoints_private_pilots_post_remove_pilots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fleet_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovePilotsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PilotCountResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Forbidden */

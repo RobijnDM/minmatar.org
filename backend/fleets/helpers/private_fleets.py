@@ -22,7 +22,7 @@ who are in join its private coordination thread
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -37,6 +37,7 @@ from fleets.models import (
     EveFleetComing,
     EveFleetInvite,
     EveFleetInviteWave,
+    EveFleetRemoval,
     EveFleetShipTarget,
     EveFleetShipVolunteer,
 )
@@ -45,8 +46,16 @@ from timezones.services import brackets_for
 
 # One wave reaches at most this many players.
 MAX_WAVE_SIZE = 300
-# Re-ping no answers at most this often per fleet.
+# Re-ping a pilot who hasn't answered at most this often. On a standard
+# fleet, which any alliance pilot can create, once a day.
 REPING_COOLDOWN = timedelta(minutes=15)
+STANDARD_REPING_COOLDOWN = timedelta(days=1)
+REMOVED_MESSAGE = (
+    "The FC took you off this fleet. Look out for a ping for other ships."
+)
+EXPIRED_MESSAGE = (
+    "Your invite to this fleet has expired. Ask the FC for a new one."
+)
 # Paste-a-list resolves at most this many names in one go.
 MAX_RESOLVE_NAMES = 50
 # Standard fleet invites a pilot can get in a rolling week, from any FC.
@@ -71,6 +80,37 @@ class PrivateFleetError(Exception):
         self.status_code = status_code
 
 
+# --- Who may join ----------------------------------------------------------
+
+
+def removed_user_ids(fleet: EveFleet, user_ids=None) -> set[int]:
+    """Pilots the FC took off this fleet, of ``user_ids`` when given."""
+    removals = EveFleetRemoval.objects.filter(eve_fleet=fleet)
+    if user_ids is not None:
+        removals = removals.filter(user_id__in=list(user_ids))
+    return set(removals.values_list("user_id", flat=True))
+
+
+def join_block(fleet: EveFleet, user) -> str | None:
+    """Why this pilot can't sign up for the fleet: "removed", or "expired"
+    when their invite is. None when they can."""
+    if not getattr(user, "is_authenticated", False):
+        return None
+    if removed_user_ids(fleet, [user.pk]):
+        return "removed"
+    expired = EveFleetInvite.objects.filter(
+        eve_fleet=fleet, user_id=user.pk, expired_at__isnull=False
+    )
+    return "expired" if expired.exists() else None
+
+
+def join_refusal(fleet: EveFleet, user) -> str | None:
+    """``join_block`` in the words the pilot reads."""
+    return {"removed": REMOVED_MESSAGE, "expired": EXPIRED_MESSAGE}.get(
+        join_block(fleet, user)
+    )
+
+
 # --- Who a send reaches ----------------------------------------------------
 
 
@@ -84,12 +124,14 @@ def weekly_invites(user_ids, now=None) -> dict[int, dict]:
     """Pilots who already got ``WEEKLY_INVITE_CAP`` standard fleet invites
     in the last week: user_id -> the latest invite's ``fleet`` title and
     ``invited_at``, and ``free_at``, when they can be invited again. An
-    invite counts once it's made, unless its DM couldn't be delivered."""
+    invite counts once it's made, unless its DM couldn't be delivered or the
+    FC expired it."""
     if not user_ids:
         return {}
     since = (now or timezone.now()) - INVITE_CAP_WINDOW
     rows = (
-        EveFleetInvite.objects.filter(
+        EveFleetInvite.objects.unexpired()
+        .filter(
             eve_fleet__invite_only=False,
             user_id__in=list(user_ids),
             created_at__gte=since,
@@ -150,22 +192,30 @@ def opted_out_user_ids(user_ids) -> set[int]:
     )
 
 
+def _invited_user_ids(fleet: EveFleet, user_ids) -> set[int]:
+    """Who of these has an invite to this fleet. One that expired can be
+    sent again."""
+    return set(
+        EveFleetInvite.objects.unexpired()
+        .filter(eve_fleet=fleet, user_id__in=list(user_ids))
+        .values_list("user_id", flat=True)
+    )
+
+
 def invite_blocks(
     fleet: EveFleet, user_ids
 ) -> dict[int, tuple[str, dict | None]]:
     """Pilots who can't be invited now: why, and for the weekly cap, the
     invite that counts."""
     user_ids = set(user_ids)
-    invited = set(
-        EveFleetInvite.objects.filter(
-            eve_fleet=fleet, user_id__in=list(user_ids)
-        ).values_list("user_id", flat=True)
-    )
+    invited = _invited_user_ids(fleet, user_ids)
     if fleet.created_by_id in user_ids:
         invited.add(fleet.created_by_id)
+    removed = removed_user_ids(fleet, user_ids)
     out = {user_id: ("invited", None) for user_id in invited}
+    out.update({user_id: ("removed", None) for user_id in removed})
     if is_capped_fleet(fleet):
-        rest = user_ids - invited
+        rest = user_ids - set(out)
         opted_out = opted_out_user_ids(rest)
         out.update({user_id: ("opted_out", None) for user_id in opted_out})
         for user_id, row in weekly_invites(rest - opted_out).items():
@@ -217,17 +267,15 @@ def onboarding_counts(
     play in ``timezones`` (all of them when it is None)."""
     if by_user is None:
         by_user = onboarding_user_ids()
-    invited = set(
-        EveFleetInvite.objects.filter(
-            eve_fleet=fleet, user_id__in=list(by_user)
-        ).values_list("user_id", flat=True)
+    taken = _invited_user_ids(fleet, by_user) | removed_user_ids(
+        fleet, by_user
     )
     brackets = brackets_for(by_user) if timezones is not None else {}
     counts = {
         bucket: {"total": 0, "in_timezone": 0} for bucket in ONBOARDING_BUCKETS
     }
     for user_id, bucket in by_user.items():
-        if user_id in invited or user_id == fleet.created_by_id:
+        if user_id in taken or user_id == fleet.created_by_id:
             continue
         counts[bucket]["total"] += 1
         if timezones is None or in_timezones(brackets.get(user_id), timezones):
@@ -341,14 +389,11 @@ def wave_preview(
                 elsewhere.add(user_id)
                 other_timezone[_home_bracket(pilot_brackets)] += 1
     reachable = picked - elsewhere
-    already = set(
-        EveFleetInvite.objects.filter(
-            eve_fleet=fleet, user_id__in=reachable
-        ).values_list("user_id", flat=True)
-    )
+    removed = removed_user_ids(fleet, reachable)
+    already = _invited_user_ids(fleet, reachable) - removed
     if fleet.created_by_id:
         already.add(fleet.created_by_id)
-    new = reachable - already
+    new = reachable - already - removed
     opted_out: set[int] = set()
     capped: dict[int, dict] = {}
     if is_capped_fleet(fleet):
@@ -372,6 +417,7 @@ def wave_preview(
             tribe_group_ids, corporation_ids, grouped, brackets, timezones
         ),
         "already_invited": len(reachable & already),
+        "removed": len(removed),
         "opted_out": len(opted_out),
         "capped": len(capped),
         "capped_pilots": _capped_pilots(capped),
@@ -729,7 +775,7 @@ def send_wave(
             user_ids=sorted(set(user_ids)),
             onboarding=sorted(set(onboarding) & set(ONBOARDING_BUCKETS)),
         )
-        EveFleetInvite.objects.bulk_create(
+        _save_invites(
             [
                 EveFleetInvite(
                     eve_fleet=fleet,
@@ -741,7 +787,8 @@ def send_wave(
                     ship_type_id=seats.get(user_id),
                 )
                 for user_id in new
-            ]
+            ],
+            fleet,
         )
         # pylint: disable=import-outside-toplevel
         from discord.outbox import on_commit_enqueue
@@ -753,6 +800,34 @@ def send_wave(
             context=f"fleet {fleet.id} wave {number}",
         )
     return wave
+
+
+def _save_invites(invites: list[EveFleetInvite], fleet: EveFleet) -> None:
+    """A pilot whose invite expired is invited again on the same row, as if
+    new: the buttons of their first DM keep working."""
+    expired = dict(
+        EveFleetInvite.objects.filter(
+            eve_fleet=fleet,
+            user_id__in=[invite.user_id for invite in invites],
+            expired_at__isnull=False,
+        ).values_list("user_id", "id")
+    )
+    again = [invite for invite in invites if invite.user_id in expired]
+    for invite in again:
+        invite.id = expired[invite.user_id]
+        invite.created_at = timezone.now()
+    if again:
+        EveFleetInvite.objects.bulk_update(
+            again,
+            [
+                field.name
+                for field in EveFleetInvite._meta.concrete_fields
+                if field.name not in ("id", "eve_fleet", "user")
+            ],
+        )
+    EveFleetInvite.objects.bulk_create(
+        [invite for invite in invites if invite.user_id not in expired]
+    )
 
 
 def _lock_new_invitees(fleet: EveFleet, user_ids) -> list[int]:
@@ -769,10 +844,8 @@ def _lock_new_invitees(fleet: EveFleet, user_ids) -> list[int]:
             .order_by("id")
             .values_list("id", flat=True)
         )
-    taken = set(
-        EveFleetInvite.objects.filter(
-            eve_fleet=fleet, user_id__in=user_ids
-        ).values_list("user_id", flat=True)
+    taken = _invited_user_ids(fleet, user_ids) | removed_user_ids(
+        fleet, user_ids
     )
     if is_capped_fleet(fleet):
         rest = set(user_ids) - taken
@@ -792,6 +865,12 @@ def _nobody_new_message(preview: dict) -> str:
             if preview["picked"] == 1
             else "Everyone you picked was invited to a fleet this week"
         )
+    if preview["removed"] and preview["picked"] == preview["removed"]:
+        return (
+            "You removed this pilot from the fleet"
+            if preview["picked"] == 1
+            else "You removed everyone you picked from the fleet"
+        )
     if preview["opted_out"] and preview["picked"] == 1:
         return "This pilot turned off fleet invites"
     if preview["already_invited"] and preview["picked"] == 1:
@@ -809,40 +888,70 @@ def sending_wave(fleet: EveFleet) -> EveFleetInviteWave | None:
     )
 
 
-def reping_no_answers(fleet: EveFleet, now=None) -> int:
-    """Queue one more DM to everyone who hasn't answered. Returns how many."""
-    now = now or timezone.now()
-    last = (
-        EveFleetInvite.objects.filter(
-            eve_fleet=fleet, reminded_at__isnull=False
-        )
-        .aggregate(last=Max("reminded_at"))
-        .get("last")
-    )
-    if last and now - last < REPING_COOLDOWN:
-        raise PrivateFleetError(
-            "You re-pinged less than 15 minutes ago", status_code=429
-        )
-    pending = list(
-        EveFleetInvite.objects.filter(
-            eve_fleet=fleet,
-            answer=EveFleetInvite.ANSWER_PENDING,
-            dm_delivered=True,
-        ).values_list("id", flat=True)
-    )
-    if not pending:
-        return 0
-    EveFleetInvite.objects.filter(id__in=pending).update(reminded_at=now)
-    # pylint: disable=import-outside-toplevel
-    from discord.outbox import on_commit_enqueue
-    from fleets.tasks import send_fleet_invite_reminders
+def reping_cooldown(fleet: EveFleet) -> timedelta:
+    return REPING_COOLDOWN if fleet.invite_only else STANDARD_REPING_COOLDOWN
 
-    on_commit_enqueue(
-        send_fleet_invite_reminders,
-        (fleet.id, pending),
-        context=f"fleet {fleet.id} re-ping",
-    )
-    return len(pending)
+
+def reping_at(fleet: EveFleet, invite: EveFleetInvite) -> datetime | None:
+    """When a pilot who was re-pinged can be again; None for now."""
+    if not invite.reminded_at:
+        return None
+    at = invite.reminded_at + reping_cooldown(fleet)
+    return at if at > timezone.now() else None
+
+
+def reping_no_answers(fleet: EveFleet, invite_ids=None, now=None) -> int:
+    """Queue one more DM to the pilots who haven't answered: these invites,
+    or all of them. Leaves out who was re-pinged lately and, on a standard
+    fleet, who turned invites off since. Returns how many."""
+    check_not_started(fleet)
+    now = now or timezone.now()
+    with transaction.atomic():
+        # A double press waits here, then finds them re-pinged.
+        EveFleet.objects.select_for_update().get(id=fleet.id)
+        pending = (
+            EveFleetInvite.objects.live()
+            .filter(
+                eve_fleet=fleet,
+                answer=EveFleetInvite.ANSWER_PENDING,
+                dm_delivered=True,
+            )
+            .order_by("id")
+        )
+        if invite_ids is not None:
+            pending = pending.filter(id__in=list(invite_ids))
+        rows = list(pending.values_list("id", "user_id", "reminded_at"))
+        if is_capped_fleet(fleet):
+            off = opted_out_user_ids({user_id for _, user_id, _ in rows})
+            rows = [row for row in rows if row[1] not in off]
+        since = now - reping_cooldown(fleet)
+        ready = [
+            invite_id
+            for invite_id, _, reminded_at in rows
+            if reminded_at is None or reminded_at <= since
+        ]
+        if rows and not ready:
+            raise PrivateFleetError(
+                (
+                    "You re-pinged less than 15 minutes ago"
+                    if fleet.invite_only
+                    else "You re-pinged them in the last day"
+                ),
+                status_code=429,
+            )
+        if not ready:
+            return 0
+        EveFleetInvite.objects.filter(id__in=ready).update(reminded_at=now)
+        # pylint: disable=import-outside-toplevel
+        from discord.outbox import on_commit_enqueue
+        from fleets.tasks import send_fleet_invite_reminders
+
+        on_commit_enqueue(
+            send_fleet_invite_reminders,
+            (fleet.id, ready),
+            context=f"fleet {fleet.id} re-ping",
+        )
+    return len(ready)
 
 
 # --- Answers ---------------------------------------------------------------
@@ -851,9 +960,11 @@ def reping_no_answers(fleet: EveFleet, now=None) -> int:
 def user_invite(fleet: EveFleet, user) -> EveFleetInvite | None:
     if not getattr(user, "is_authenticated", False):
         return None
-    return EveFleetInvite.objects.filter(
-        eve_fleet=fleet, user_id=user.pk
-    ).first()
+    return (
+        EveFleetInvite.objects.live()
+        .filter(eve_fleet=fleet, user_id=user.pk)
+        .first()
+    )
 
 
 def record_page_view(fleet: EveFleet, user) -> None:
@@ -878,9 +989,11 @@ def sync_answer_from_ships(fleet: EveFleet, user_id: int) -> str | None:
     """After a pilot changes their ships: a ship means I'm in; no ships
     after being in means no answer again. Returns the new answer if it
     changed."""
-    invite = EveFleetInvite.objects.filter(
-        eve_fleet=fleet, user_id=user_id
-    ).first()
+    invite = (
+        EveFleetInvite.objects.live()
+        .filter(eve_fleet=fleet, user_id=user_id)
+        .first()
+    )
     if invite is None:
         return None
     has_ships = _user_volunteer_count(fleet, user_id) > 0
@@ -897,31 +1010,44 @@ def sync_answer_from_ships(fleet: EveFleet, user_id: int) -> str | None:
     return answer
 
 
-def _check_not_started(fleet: EveFleet) -> None:
+def check_not_started(fleet: EveFleet) -> None:
     if fleet.status in ("complete", "cancelled", "active"):
         raise PrivateFleetError("This fleet has already started")
 
 
+def _hold_live(invite: EveFleetInvite) -> None:
+    """Hold the pilot's account, as an FC removing them or expiring their
+    invite does, and refuse once that happened. Call inside
+    ``transaction.atomic()``."""
+    User.objects.select_for_update().get(id=invite.user_id)
+    refusal = join_refusal(invite.eve_fleet, invite.user)
+    if refusal:
+        raise PrivateFleetError(refusal)
+
+
 def say_in(invite: EveFleetInvite) -> EveFleetInvite:
     """I'm in with no ship yet: the FC sees "No ship yet" and can help."""
-    _check_not_started(invite.eve_fleet)
-    if invite.answer == EveFleetInvite.ANSWER_IN:
-        return invite
-    invite.answer = EveFleetInvite.ANSWER_IN
-    invite.answered_at = timezone.now()
-    invite.save(update_fields=["answer", "answered_at"])
-    queue_answer_followups(invite)
+    check_not_started(invite.eve_fleet)
+    with transaction.atomic():
+        _hold_live(invite)
+        if invite.answer == EveFleetInvite.ANSWER_IN:
+            return invite
+        invite.answer = EveFleetInvite.ANSWER_IN
+        invite.answered_at = timezone.now()
+        invite.save(update_fields=["answer", "answered_at"])
+        queue_answer_followups(invite)
     return invite
 
 
 def sit_out(invite: EveFleetInvite) -> EveFleetInvite:
     """Sitting out: clear the pilot's ships and record the answer."""
     fleet = invite.eve_fleet
-    _check_not_started(fleet)
+    check_not_started(fleet)
     character_ids = EveCharacter.objects.filter(
         user_id=invite.user_id
     ).values_list("character_id", flat=True)
     with transaction.atomic():
+        _hold_live(invite)
         EveFleetShipVolunteer.objects.filter(
             eve_fleet=fleet, character_id__in=list(character_ids)
         ).delete()
@@ -1105,7 +1231,7 @@ def declassify(fleet: EveFleet, now=None) -> EveFleet:
 
 
 def invite_totals(fleet: EveFleet) -> dict:
-    invites = EveFleetInvite.objects.filter(eve_fleet=fleet)
+    invites = EveFleetInvite.objects.unexpired().filter(eve_fleet=fleet)
     characters_in = 0
     in_users = list(
         invites.filter(answer=EveFleetInvite.ANSWER_IN).values_list(

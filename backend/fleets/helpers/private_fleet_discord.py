@@ -286,11 +286,41 @@ def invite_payload(invite, *, reminder: bool = False) -> dict:
     return payload
 
 
+def _ended_embed(invite) -> dict | None:
+    """The FC ended the invite: no way in, and no link to a fleet the pilot
+    may not see any more."""
+    # pylint: disable=import-outside-toplevel
+    from fleets.helpers.private_fleets import join_block
+
+    fleet = invite.eve_fleet
+    block = join_block(fleet, invite.user)
+    if block is None:
+        return None
+    when = f"{fleet_title(fleet)}, {_eve_time(fleet.start_time)}."
+    words = {
+        "removed": ("Not this time", when),
+        "expired": (
+            "This invite has expired",
+            f"{when} Still want to come? Ask {fc_name(fleet)} for a new one.",
+        ),
+    }
+    title, description = words[block]
+    return {
+        "author": _author(fleet),
+        "title": title,
+        "description": description + _opsec(fleet),
+        "color": _COLOR_DONE,
+    }
+
+
 def answered_payload(invite) -> dict:
     """What the invite DM is edited to once something changes."""
     fleet = invite.eve_fleet
     title = fleet_title(fleet)
     page = fleet_url(fleet.id)
+    ended = _ended_embed(invite)
+    if ended:
+        return {"embeds": [ended], "components": []}
     if fleet.status == "cancelled":
         return {
             "embeds": [

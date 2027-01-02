@@ -103,16 +103,19 @@ class StandardInvitesTabTests(StandardInviteTestBase):
             404,
         )
 
-    def test_no_reping_on_a_standard_fleet(self):
-        # Even for a Strategic FC: re-ping is for private fleets.
+    def test_reping_on_a_standard_fleet_once_a_day(self):
         fleet = self.standard_fleet(created_by=self.strat)
         self.invite_on(fleet, self.pilot)
         EveFleetInvite.objects.update(dm_delivered=True)
-        body = self.call("get", f"/{fleet.id}/invites", self.strat).json()
-        self.assertFalse(body["can_reping"])
-        response = self.call("post", f"/{fleet.id}/invites/reping", self.strat)
-        self.assertEqual(response.status_code, 403)
-        self.assertIsNone(EveFleetInvite.objects.get().reminded_at)
+        path = f"/{fleet.id}/invites"
+        self.assertTrue(
+            self.call("get", path, self.strat).json()["can_reping"]
+        )
+        response = self.call("post", f"{path}/reping", self.strat, {})
+        self.assertEqual(response.status_code, 202, response.content)
+        self.assertIsNotNone(EveFleetInvite.objects.get().reminded_at)
+        response = self.call("post", f"{path}/reping", self.strat, {})
+        self.assertEqual(response.status_code, 429)
 
     def test_invited_as_is_kept_per_pilot(self):
         fleet = self.standard_fleet()

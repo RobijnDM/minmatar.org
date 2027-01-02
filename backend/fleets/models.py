@@ -2038,8 +2038,60 @@ class EveFleetInviteWave(models.Model):
         return f"{self.eve_fleet_id} wave {self.number}"
 
 
+class EveFleetRemoval(models.Model):
+    """A pilot the FC took off a fleet, invited to it or not. They can't
+    join that fleet or be invited to it again
+    (docs/fleets/private-fleets.md, "Remove and expire")."""
+
+    eve_fleet = models.ForeignKey(
+        EveFleet, on_delete=models.CASCADE, related_name="removals"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="fleet_removals"
+    )
+    removed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["eve_fleet", "user"],
+                name="fleets_removal_unique_user",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user_id} removed from fleet {self.eve_fleet_id}"
+
+
+class EveFleetInviteQuerySet(models.QuerySet):
+    def unexpired(self):
+        """Invites that count: for the weekly cap, the totals and what past
+        invites tell about who comes."""
+        return self.filter(expired_at__isnull=True)
+
+    def live(self):
+        """Invites that still let their pilot in."""
+        return self.unexpired().exclude(
+            models.Exists(
+                EveFleetRemoval.objects.filter(
+                    eve_fleet_id=models.OuterRef("eve_fleet_id"),
+                    user_id=models.OuterRef("user_id"),
+                )
+            )
+        )
+
+
 class EveFleetInvite(models.Model):
     """A player invited to a fleet, and their answer."""
+
+    objects = EveFleetInviteQuerySet.as_manager()
 
     ANSWER_PENDING = "pending"
     ANSWER_IN = "in"
@@ -2099,6 +2151,8 @@ class EveFleetInvite(models.Model):
     dm_message_id = models.BigIntegerField(null=True, blank=True)
     reminded_at = models.DateTimeField(null=True, blank=True)
     in_thread = models.BooleanField(default=False)
+    # The FC ended an invite nobody answered. Nothing expires by itself.
+    expired_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

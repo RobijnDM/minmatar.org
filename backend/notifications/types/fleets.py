@@ -336,6 +336,92 @@ FLEET_CANCELLED = register(
 )
 
 
+def _quoted(note: str) -> str:
+    """The FC's note, as their words."""
+    return "".join(f"\n> {line}" for line in note.splitlines() if line.strip())
+
+
+def _keep_quiet(ctx: dict) -> str:
+    return (
+        "\n\n🔒 Invite only: don't mention this fleet."
+        if ctx.get("private")
+        else ""
+    )
+
+
+def render_fleet_another_ship(ctx: dict) -> dict:
+    title, start = ctx["title"], ctx["start"]
+    ships = ctx.get("ships") or []
+    asked = " instead of your " + ", ".join(ships) if ships else ""
+    message = (
+        f"{ctx['fc']} asks you to bring another ship to **{title}** "
+        f"({start}){asked}.{_quoted(ctx['note'])}"
+    )
+    if ctx.get("needed"):
+        message += f"\nStill needed: {ctx['needed']}."
+    message += _keep_quiet(ctx)
+    url = ctx["url"]
+    return {
+        "title": f"Bring another ship: {title}",
+        "body": message,
+        "url": url,
+        "discord_message": message,
+        "discord_components": link_button_components("Pick a ship", url),
+    }
+
+
+# To pilots whose ship the FC took off a fleet (fleets.helpers.pilot_actions).
+FLEET_ANOTHER_SHIP = register(
+    NotificationType(
+        key="fleets.another_ship",
+        feature="fleets",
+        label="When an FC asks me for another ship",
+        description=(
+            "A Discord DM when the FC of a fleet you're on takes your ship "
+            "off it and asks for another."
+        ),
+        channels=(NotificationChannel.DISCORD,),
+        defaults={NotificationChannel.DISCORD: True},
+        render=render_fleet_another_ship,
+        supports_topic_subscription=False,
+    )
+)
+
+
+def render_fleet_removed(ctx: dict) -> dict:
+    title, start = ctx["title"], ctx["start"]
+    message = (
+        f"{ctx['fc']} doesn't have a place for you on **{title}** "
+        f"({start}).{_quoted(ctx['note'])}\n"
+        "Look out for a ping around that time: it may ask for other ships."
+        f"{_keep_quiet(ctx)}"
+    )
+    return {
+        "title": f"Not this time: {title}",
+        "body": message,
+        "discord_message": message,
+    }
+
+
+# To pilots the FC removed from a fleet (fleets.helpers.pilot_actions). No
+# link: they may not see a private fleet any more.
+FLEET_REMOVED = register(
+    NotificationType(
+        key="fleets.removed",
+        feature="fleets",
+        label="When an FC takes me off a fleet",
+        description=(
+            "A Discord DM when the FC removes you from a fleet you signed up "
+            "for or were invited to."
+        ),
+        channels=(NotificationChannel.DISCORD,),
+        defaults={NotificationChannel.DISCORD: True},
+        render=render_fleet_removed,
+        supports_topic_subscription=False,
+    )
+)
+
+
 def render_fleet_ships_picked(ctx: dict) -> dict:
     title = (ctx.get("title") or "").strip() or f"Fleet {ctx['fleet_id']}"
     message = (

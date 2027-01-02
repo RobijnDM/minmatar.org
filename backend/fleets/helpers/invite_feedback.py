@@ -403,7 +403,7 @@ def live_cohort(now=None):
     invites = list(
         EveFleetInvite.objects.select_related("eve_fleet")
         .annotate(invited_at=Coalesce("sent_at", "created_at"))
-        .filter(invited_at__gte=since)
+        .filter(invited_at__gte=since, expired_at__isnull=True)
     )
     opted = opted_out_user_ids({invite.user_id for invite in invites})
     drops: Counter = Counter()

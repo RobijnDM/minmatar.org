@@ -48,15 +48,18 @@ def sees_every_private_fleet(user) -> bool:
 
 
 def is_invited(user, fleet) -> bool:
-    """Has this user been invited to the fleet (whatever they answered)?"""
+    """Has this user been invited to the fleet (whatever they answered)?
+    Not once the FC expired the invite or removed them."""
     if not getattr(user, "is_authenticated", False) or not user.pk:
         return False
     # pylint: disable=import-outside-toplevel
     from fleets.models import EveFleetInvite
 
-    return EveFleetInvite.objects.filter(
-        eve_fleet_id=fleet.pk, user_id=user.pk
-    ).exists()
+    return (
+        EveFleetInvite.objects.live()
+        .filter(eve_fleet_id=fleet.pk, user_id=user.pk)
+        .exists()
+    )
 
 
 def private_fleet_visible_to(user, fleet) -> bool:
@@ -102,7 +105,9 @@ def listed_private_q(user) -> Q:
 
     if not getattr(user, "is_authenticated", False) or not user.pk:
         return Q(pk__in=[])
-    ids = EveFleetInvite.objects.filter(
-        user_id=user.pk, answer=EveFleetInvite.ANSWER_IN
-    ).values_list("eve_fleet_id", flat=True)
+    ids = (
+        EveFleetInvite.objects.live()
+        .filter(user_id=user.pk, answer=EveFleetInvite.ANSWER_IN)
+        .values_list("eve_fleet_id", flat=True)
+    )
     return Q(pk__in=list(ids)) | Q(created_by_id=user.pk)

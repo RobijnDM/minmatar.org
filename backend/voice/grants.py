@@ -184,7 +184,8 @@ def _volunteers(fleet: EveFleet) -> list[Wanted]:
 def _invites(fleet: EveFleet) -> list[Wanted]:
     """Pilots who said in, except those unsure they'll make it."""
     user_ids = (
-        fleet.invites.filter(answer=EveFleetInvite.ANSWER_IN)
+        fleet.invites.live()
+        .filter(answer=EveFleetInvite.ANSWER_IN)
         .exclude(confidence=EveFleetInvite.CONFIDENCE_LOW)
         .values_list("user_id", flat=True)
     )

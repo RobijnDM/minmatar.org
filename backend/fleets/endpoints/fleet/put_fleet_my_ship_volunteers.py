@@ -4,6 +4,7 @@ import logging
 from functools import cache
 from typing import List
 
+from django.contrib.auth.models import User
 from django.db import transaction
 
 from app.errors import ErrorResponse
@@ -32,7 +33,10 @@ from fleets.helpers.composition import (
 )
 from fleets.helpers.fit_roles import canonical_bursts, fit_roles
 from fleets.helpers.fleet_window import forget_fleet_window
-from fleets.helpers.private_fleets import sync_answer_from_ships
+from fleets.helpers.private_fleets import (
+    join_refusal,
+    sync_answer_from_ships,
+)
 from fleets.models import EveFleet, EveFleetShipVolunteer
 
 logger = logging.getLogger(__name__)
@@ -132,6 +136,51 @@ def _resolve_fit(fleet, selection, blocked):
     return fitting, fleet_fitting, bursts, err
 
 
+def _resolve_all(user, fleet, payload, allowed) -> tuple[list, str | None]:
+    """Each picked character with its fit or hull, or why one can't be."""
+    # Fits the caller may not bring; loaded on the first fit picked.
+    blocked = cache(lambda: _blocked_academy_keys(user, fleet))
+
+    resolved = []
+    for selection in payload.selections:
+        if selection.character_id not in allowed:
+            return (
+                [],
+                f"Character {selection.character_id} is not one of yours",
+            )
+        if selection.ship_type_id and (
+            selection.fitting_id or selection.fleet_fitting_id
+        ):
+            return [], "Pick a fit or a hull for each character, not both"
+        if selection.ship_type_id:
+            hull = _resolve_hull(selection.ship_type_id)
+            if hull[2]:
+                return [], hull[2]
+            resolved.append((selection.character_id, None, None, [], hull[:2]))
+            continue
+        if selection.fitting_id is None and selection.fleet_fitting_id is None:
+            resolved.append((selection.character_id, None, None, [], None))
+            continue
+        fitting, fleet_fitting, bursts, err = _resolve_fit(
+            fleet, selection, blocked
+        )
+        if err:
+            return [], err
+        resolved.append(
+            (selection.character_id, fitting, fleet_fitting, bursts, None)
+        )
+    return resolved, None
+
+
+def _refused(user, fleet, resolved) -> str | None:
+    """Why this pilot can't bring these ships. Holds their account, as an FC
+    removing them does. Taking ships off stays allowed."""
+    if not any(row[1] or row[2] or row[4] for row in resolved):
+        return None
+    User.objects.select_for_update().get(id=user.id)
+    return join_refusal(fleet, user)
+
+
 def set_my_ship_volunteers(
     request, fleet_id: int, payload: SetMyShipVolunteersRequest
 ):
@@ -143,42 +192,15 @@ def set_my_ship_volunteers(
     allowed = {
         c.character_id: c.character_name for c in user_characters(request.user)
     }
-
-    # Fits the caller may not bring; loaded on the first fit picked.
-    blocked = cache(lambda: _blocked_academy_keys(request.user, fleet))
-
-    resolved = []
-    for selection in payload.selections:
-        if selection.character_id not in allowed:
-            return 400, {
-                "detail": f"Character {selection.character_id} is not one of yours"
-            }
-        if selection.ship_type_id and (
-            selection.fitting_id or selection.fleet_fitting_id
-        ):
-            return 400, {
-                "detail": "Pick a fit or a hull for each character, not both"
-            }
-        if selection.ship_type_id:
-            hull = _resolve_hull(selection.ship_type_id)
-            if hull[2]:
-                return 400, {"detail": hull[2]}
-            resolved.append((selection.character_id, None, None, [], hull[:2]))
-            continue
-        if selection.fitting_id is None and selection.fleet_fitting_id is None:
-            resolved.append((selection.character_id, None, None, [], None))
-            continue
-        fitting, fleet_fitting, bursts, err = _resolve_fit(
-            fleet, selection, blocked
-        )
-        if err:
-            return 400, {"detail": err}
-        resolved.append(
-            (selection.character_id, fitting, fleet_fitting, bursts, None)
-        )
+    resolved, err = _resolve_all(request.user, fleet, payload, allowed)
+    if err:
+        return 400, {"detail": err}
 
     character_ids = [row[0] for row in resolved]
     with transaction.atomic():
+        refusal = _refused(request.user, fleet, resolved)
+        if refusal:
+            return 400, {"detail": refusal}
         existing = EveFleetShipVolunteer.objects.filter(
             eve_fleet=fleet, character_id__in=character_ids
         )

@@ -316,9 +316,13 @@ def send_fleet_invite_wave(wave_id: int):
     )
     if wave is None or wave.finished_at:
         return
-    invites = (
-        EveFleetInvite.objects.filter(wave=wave, dm_delivered__isnull=True)
+    # Read one at a time: in a long send the FC may end an invite, undo that,
+    # or send it again on a later wave.
+    waiting = (
+        EveFleetInvite.objects.live()
+        .filter(wave=wave, dm_delivered__isnull=True)
         .select_related(
+            "user",
             "wave",
             "eve_fleet__doctrine",
             "eve_fleet__location",
@@ -326,10 +330,11 @@ def send_fleet_invite_wave(wave_id: int):
         )
         .order_by("id")
     )
-    for index, invite in enumerate(invites):
-        if index:
-            _pace()
+    tried: list[int] = []
+    while invite := waiting.exclude(id__in=tried).first():
+        tried.append(invite.id)
         _send_invite_dm(invite)
+        _pace()
     wave.finished_at = timezone.now()
     wave.save(update_fields=["finished_at"])
 
@@ -349,16 +354,25 @@ def refresh_invite_chances() -> int:
 def send_fleet_invite_reminders(fleet_id: int, invite_ids: list[int]):
     """Re-ping no answers: one more invite DM each, paced like a wave."""
     # pylint: disable=import-outside-toplevel
+    from fleets.helpers.private_fleets import join_block
     from fleets.models import EveFleetInvite
 
-    invites = EveFleetInvite.objects.filter(
-        eve_fleet_id=fleet_id,
-        id__in=invite_ids,
-        answer=EveFleetInvite.ANSWER_PENDING,
-    ).select_related("wave", "eve_fleet__doctrine", "eve_fleet__location")
+    invites = (
+        EveFleetInvite.objects.live()
+        .filter(
+            eve_fleet_id=fleet_id,
+            id__in=invite_ids,
+            answer=EveFleetInvite.ANSWER_PENDING,
+        )
+        .select_related(
+            "user", "wave", "eve_fleet__doctrine", "eve_fleet__location"
+        )
+    )
     for index, invite in enumerate(invites):
         if index:
             _pace()
+        if join_block(invite.eve_fleet, invite.user):
+            continue
         _send_invite_dm(invite, reminder=True)
 
 
@@ -443,11 +457,15 @@ def sync_private_fleet_invite(invite_id: int):
         return
     fleet = invite.eve_fleet
     _edit_invite_dm(invite)
-    if invite.answer == EveFleetInvite.ANSWER_IN and not invite.in_thread:
+    is_in = (
+        invite.answer == EveFleetInvite.ANSWER_IN
+        and EveFleetInvite.objects.live().filter(id=invite.id).exists()
+    )
+    if is_in and not invite.in_thread:
         if _thread_add(fleet, invite.user_id):
             invite.in_thread = True
             invite.save(update_fields=["in_thread"])
-    elif invite.answer != EveFleetInvite.ANSWER_IN and invite.in_thread:
+    elif not is_in and invite.in_thread:
         # Strategic FCs stay in the thread whatever they answer.
         if not sees_every_private_fleet(invite.user):
             _thread_remove(fleet, invite.user_id)
@@ -566,18 +584,31 @@ def post_private_fleet_start_ping(fleet_id: int):
 
 
 @app.task(exclusive=30 * 60)
-def update_private_fleet_dms(fleet_id: int):
-    """Edit every invite DM after the fleet starts, ends or is cancelled."""
+def update_private_fleet_dms(
+    fleet_id: int,
+    invite_ids: list[int] | None = None,
+    changed_at: str = "",  # pylint: disable=unused-argument
+):
+    """Edit every invite DM after the fleet starts, ends or is cancelled, or
+    these ones after the FC expires them or undoes that. ``changed_at`` keeps
+    those two apart: the same call isn't run twice at once."""
     # pylint: disable=import-outside-toplevel
     from fleets.models import EveFleetInvite
 
     invites = EveFleetInvite.objects.filter(
         eve_fleet_id=fleet_id, dm_message_id__isnull=False
-    ).select_related("eve_fleet", "wave")
-    for index, invite in enumerate(invites):
+    ).select_related("eve_fleet", "user", "wave")
+    if invite_ids is not None:
+        invites = invites.filter(id__in=invite_ids)
+    for index, invite_id in enumerate(
+        list(invites.values_list("id", flat=True))
+    ):
         if index:
             _pace()
-        _edit_invite_dm(invite)
+        # Read as it is now: Undo may come while the DMs are edited.
+        invite = invites.filter(id=invite_id).first()
+        if invite:
+            _edit_invite_dm(invite)
 
 
 @app.task()

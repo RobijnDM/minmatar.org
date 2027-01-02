@@ -72,6 +72,8 @@ class WavePreviewResponse(BaseModel):
     # Standard fleets: new pilots per onboarding bucket in these timezones.
     onboarding: List[OnboardingCount] = []
     already_invited: int
+    # Pilots the FC removed from this fleet: they can't be invited again.
+    removed: int = 0
     new: int
     will_dm: int
     no_discord: int
@@ -80,6 +82,117 @@ class WavePreviewResponse(BaseModel):
     capped: int = 0
     # Who the weekly cap skips, soonest free first (at most 50).
     capped_pilots: List[CappedPilot] = []
+
+
+class FleetPilotShip(BaseModel):
+    volunteer_id: int
+    character_id: int
+    character_name: str
+    # 0 when we don't know the hull.
+    ship_type_id: int
+    name: str
+    # The ship target this hull counts for now; null for another ship.
+    seat_id: Optional[int] = None
+    # Not in the fleet's variant any more: they have to pick again.
+    pick_again: bool = False
+
+
+class FleetPilot(BaseModel):
+    """One player on a fleet, by their primary character."""
+
+    character_id: Optional[int] = None
+    character_name: str
+    corporation_name: Optional[str] = None
+    # coming, pending, out, removed or expired. Only coming for a viewer who
+    # doesn't manage invites; the fields below are null for them too.
+    status: str
+    ships: List[FleetPilotShip] = []
+    user_id: Optional[int] = None
+    # The fleet's creator: can't be removed.
+    is_fc: bool = False
+    # Null for a pilot who signed up without an invite.
+    invite_id: Optional[int] = None
+    asked_ship_type_id: Optional[int] = None
+    asked_seat_id: Optional[int] = None
+    source_kind: str = ""
+    source_name: str = ""
+    # high, medium (might be late), low (might not make it) or blank.
+    confidence: str = ""
+    invited_at: Optional[datetime] = None
+    # The leak trace: Strategic FCs on a private fleet only.
+    opened_at: Optional[datetime] = None
+    answered_at: Optional[datetime] = None
+    dm_delivered: Optional[bool] = None
+    # When a pilot who was re-pinged can be again; null for now.
+    reping_at: Optional[datetime] = None
+
+
+class FleetPilotSeat(BaseModel):
+    """A ship card."""
+
+    id: int
+    name: str
+    target: int
+    have: int
+    short: int
+    ship_type_ids: List[int]
+    group_ids: List[int]
+    # Asked for this seat and not answered; null without invite rights.
+    pending: Optional[int] = None
+    # How many of those will probably come. Only for who sees chances, and
+    # null until past invites tell.
+    likely: Optional[int] = None
+
+
+class FleetPilotsResponse(BaseModel):
+    fleet_id: int
+    # Invites pilots, and sees their invites.
+    can_manage: bool
+    # Takes ships and pilots off and expires invites, until it starts.
+    can_change: bool
+    # The fleet hides who signed up from this viewer.
+    names_hidden: bool
+    # Players who are coming, without those who might not make it.
+    coming: int
+    pilots: List[FleetPilot]
+    seats: List[FleetPilotSeat]
+
+
+class RepingRequest(BaseModel):
+    # Null for everyone who hasn't answered.
+    invite_ids: Optional[List[int]] = Field(default=None, max_length=1000)
+
+
+class ExpireInvitesRequest(BaseModel):
+    # Null for everyone who hasn't answered.
+    invite_ids: Optional[List[int]] = Field(default=None, max_length=1000)
+
+
+class RestoreInvitesRequest(BaseModel):
+    invite_ids: List[int] = Field(max_length=1000)
+
+
+class InviteIdsResponse(BaseModel):
+    """The invites that changed."""
+
+    invite_ids: List[int]
+
+
+class AnotherShipRequest(BaseModel):
+    """Pilots, for all their ships, or single ships."""
+
+    user_ids: List[int] = Field(default=[], max_length=1000)
+    volunteer_ids: List[int] = Field(default=[], max_length=1000)
+    note: str = Field(default="", max_length=300)
+
+
+class RemovePilotsRequest(BaseModel):
+    user_ids: List[int] = Field(max_length=1000)
+    note: str = Field(default="", max_length=300)
+
+
+class PilotCountResponse(BaseModel):
+    pilots: int
 
 
 class InvitePilot(BaseModel):
@@ -155,7 +268,7 @@ class FleetInvitesResponse(BaseModel):
     can_see_leak_trace: bool
     # The list of pilots who own a ship the fleet needs.
     can_see_owners: bool = False
-    # Re-ping no answers: private fleets, Strategic FCs only.
+    # Re-ping no answers: whoever manages the invites, before it starts.
     can_reping: bool = False
     thread_url: Optional[str] = None
     invite_only: bool = False

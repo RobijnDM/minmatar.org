@@ -139,8 +139,10 @@ def _invited_ids(user):
     # pylint: disable-next=import-outside-toplevel
     from fleets.models import EveFleetInvite
 
-    return EveFleetInvite.objects.filter(user_id=user.pk).values(
-        "eve_fleet_id"
+    return (
+        EveFleetInvite.objects.live()
+        .filter(user_id=user.pk)
+        .values("eve_fleet_id")
     )
 
 

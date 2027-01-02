@@ -28,6 +28,8 @@ SAME_TIME = timedelta(hours=2)
 INVITES_SINCE = timedelta(days=365)
 # Fewest fleets a pilot flew at that time of day, for each group.
 GROUPS_FROM = (15, 10, 6, 3, 1, 0)
+# Hours since the invite without an answer, for how much that lowers a chance.
+SILENT_FOR = (0, 6, 12, 24, 48, 72)
 # A group with fewer past invites than this takes its neighbour's chance.
 MIN_INVITES = 10
 
@@ -44,6 +46,16 @@ def _queue_refresh() -> None:
 
 CHANCES = CachedRollup(
     key="fleets:invite_chances:v1",
+    ttl=3 * _DAY,
+    lock_key="fleets:invite_chances:computing",
+    lock_ttl=10 * 60,
+    enqueue=_queue_refresh,
+)
+
+
+# SILENT_FOR hours -> what is left of a chance after that long without answer.
+SILENCE = CachedRollup(
+    key="fleets:invite_silence:v1",
     ttl=3 * _DAY,
     lock_key="fleets:invite_chances:computing",
     lock_ttl=10 * 60,
@@ -141,15 +153,15 @@ def compute_chances(now: datetime | None = None) -> dict[int, float]:
     """Group -> how likely its pilots are to come, from past invites."""
     now = now or timezone.now()
     rows = list(
-        EveFleetInvite.objects.filter(
+        EveFleetInvite.objects.live()
+        .filter(
             eve_fleet__status="complete",
             eve_fleet__start_time__gte=now - INVITES_SINCE,
             eve_fleet__start_time__lt=now,
         )
         # The invite never reached them.
-        .exclude(dm_delivered=False).values_list(
-            "user_id", "eve_fleet_id", "eve_fleet__start_time"
-        )
+        .exclude(dm_delivered=False)
+        .values_list("user_id", "eve_fleet_id", "eve_fleet__start_time")
     )
     invited_to = {fleet_id: start for _, fleet_id, start in rows}
     if not rows:
@@ -187,11 +199,69 @@ def compute_chances(now: datetime | None = None) -> dict[int, float]:
     return _shares(invites, came)
 
 
+def compute_silence(now: datetime | None = None) -> dict[int, float]:
+    """Hours without an answer -> what is left of a pilot's chance: the share
+    of pilots still silent then who came, next to the share of all. Never
+    goes up with time; a step with too few invites takes the one before."""
+    now = now or timezone.now()
+    rows = list(
+        EveFleetInvite.objects.live()
+        .filter(
+            eve_fleet__status="complete",
+            eve_fleet__start_time__gte=now - INVITES_SINCE,
+            eve_fleet__start_time__lt=now,
+        )
+        .exclude(dm_delivered=False)
+        .values_list(
+            "user_id",
+            "eve_fleet_id",
+            "eve_fleet__start_time",
+            "sent_at",
+            "created_at",
+            "answered_at",
+        )
+    )
+    tracked = _tracked_fleets(Q(id__in={row[1] for row in rows}))
+    joined = _joined(tracked, {row[0] for row in rows})
+    silent: dict[int, int] = defaultdict(int)
+    came: dict[int, int] = defaultdict(int)
+    for user_id, fleet_id, start, sent_at, created_at, answered_at in rows:
+        if fleet_id not in tracked:
+            continue
+        # Nobody is waited for once the fleet starts.
+        until = min(answered_at or start, start)
+        waited = (until - (sent_at or created_at)).total_seconds() / 3600
+        for hours in SILENT_FOR:
+            if hours and waited <= hours:
+                break
+            silent[hours] += 1
+            came[hours] += (user_id, fleet_id) in joined
+    if silent[0] < MIN_INVITES or not came[0]:
+        return {}
+    everyone = came[0] / silent[0]
+    out, left = {}, 1.0
+    for hours in SILENT_FOR:
+        if silent[hours] >= MIN_INVITES:
+            left = min(left, came[hours] / silent[hours] / everyone)
+        out[hours] = left
+    return out
+
+
+def silence_weight(silence: dict[int, float], waited: timedelta) -> float:
+    """What is left of a chance after this long without an answer. All of it
+    while past invites don't tell."""
+    hours = waited.total_seconds() / 3600
+    return silence.get(
+        max((h for h in SILENT_FOR if h <= hours), default=0), 1
+    )
+
+
 def refresh_chances() -> int:
     """Work the chances out again and keep them. Returns how many groups
     have one."""
     chances = compute_chances()
     CHANCES.store(chances)
+    SILENCE.store(compute_silence())
     return len(chances)
 
 

@@ -24,7 +24,11 @@ from fleets.endpoints.schemas import (
 from fleets.helpers.close_mail import aars_forum_url
 from fleets.helpers.copy_fleet import can_copy_fleet
 from fleets.helpers.private_fleet_discord import thread_url
-from fleets.helpers.private_fleets import record_page_view, user_invite
+from fleets.helpers.private_fleets import (
+    join_block,
+    record_page_view,
+    user_invite,
+)
 from fleets.helpers.private_visibility import (
     is_hidden_private,
     private_fleet_visible_to,
@@ -146,6 +150,7 @@ def private_fleet_fields(user, fleet) -> dict:
             "my_invite_answer": invite.answer if invite else None,
             "my_invite_wave": invite.wave.number if invite else None,
             "my_invite_source": invite.source_kind if invite else None,
+            "my_join_block": None if invite else join_block(fleet, user),
             "can_manage_invites": can_manage_invites(user, fleet),
         }
     if invite is not None:

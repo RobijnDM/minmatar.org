@@ -119,6 +119,9 @@ class EveFleetDetailResponse(EveFleetResponse):
     # The viewer's own invite: "pending", "in" or "out"; null if not invited.
     my_invite_answer: Optional[str] = None
     my_invite_wave: Optional[int] = None
+    # Why the viewer can't sign up: the FC "removed" them, or their invite
+    # "expired". Null when they can.
+    my_join_block: Optional[str] = None
     # Why the viewer was invited (first_week, more_fleets, pilot, ...).
     my_invite_source: Optional[str] = None
     # The FC (and, on a private fleet, Strategic FCs) manage invites.

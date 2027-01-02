@@ -1,5 +1,8 @@
 """POST /{fleet_id}/role-volunteers — sign up a character for a role."""
 
+from django.contrib.auth.models import User
+from django.db import transaction
+
 from app.errors import ErrorResponse
 from authentication import AuthBearer
 from eveonline.helpers.characters import user_characters
@@ -13,6 +16,7 @@ from fleets.endpoints.schemas import (
     CreateEveFleetRoleVolunteerRequest,
     EveFleetRoleVolunteerResponse,
 )
+from fleets.helpers.private_fleets import join_refusal
 from fleets.models import EveFleet, EveFleetRoleVolunteer
 
 PATH = "/{fleet_id}/role-volunteers"
@@ -59,15 +63,21 @@ def create_fleet_role_volunteer(
                 "the ship you volunteer."
             )
         }
-    volunteer, _ = EveFleetRoleVolunteer.objects.update_or_create(
-        eve_fleet=fleet,
-        character_id=payload.character_id,
-        role=payload.role,
-        defaults={
-            "character_name": allowed_ids[payload.character_id],
-            "subtype": None,
-            "quantity": None,
-        },
-    )
+    with transaction.atomic():
+        # An FC removing this pilot holds their account too.
+        User.objects.select_for_update().get(id=request.user.id)
+        refusal = join_refusal(fleet, request.user)
+        if refusal:
+            return 400, {"detail": refusal}
+        volunteer, _ = EveFleetRoleVolunteer.objects.update_or_create(
+            eve_fleet=fleet,
+            character_id=payload.character_id,
+            role=payload.role,
+            defaults={
+                "character_name": allowed_ids[payload.character_id],
+                "subtype": None,
+                "quantity": None,
+            },
+        )
     try_refresh_active_fleet_motd(fleet)
     return 200, make_role_volunteer_response(volunteer, reveal_system=True)

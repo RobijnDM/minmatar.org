@@ -81,6 +81,11 @@ def invite_for_token(token: str, *, max_age: int) -> EveFleetInvite:
 def _check_open(invite: EveFleetInvite) -> None:
     if invite.eve_fleet.status in ("active", "complete", "cancelled"):
         raise RsvpError("This fleet has already started.", 410)
+    # pylint: disable=import-outside-toplevel
+    from fleets.helpers.private_fleets import join_refusal
+
+    if join_refusal(invite.eve_fleet, invite.user):
+        raise RsvpError(EXPIRED, 410)
 
 
 @dataclass

@@ -314,7 +314,7 @@ def collect_fleet_invite(user_ids: Optional[set[int]]) -> list[Item]:
 
     now = timezone.now()
     invites = _limit(
-        EveFleetInvite.objects.filter(
+        EveFleetInvite.objects.live().filter(
             answer=EveFleetInvite.ANSWER_PENDING,
             eve_fleet__start_time__gt=now,
         ),

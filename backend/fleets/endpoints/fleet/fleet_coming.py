@@ -30,14 +30,15 @@ from fleets.helpers.coming import coming_plan, forget_coming, waiting_users
 from fleets.helpers.fleet_window import forget_fleet_window
 from fleets.helpers.private_fleets import (
     PrivateFleetError,
+    join_refusal,
     say_in,
     sit_out,
     sync_answer_from_ships,
+    user_invite,
 )
 from fleets.models import (
     EveFleet,
     EveFleetComing,
-    EveFleetInvite,
     EveFleetShipVolunteer,
 )
 
@@ -135,7 +136,7 @@ def get_fleet_coming(request, fleet_id: int):
 
 def _come_without_ship(user, fleet) -> None:
     EveFleetComing.objects.get_or_create(eve_fleet=fleet, user=user)
-    invite = EveFleetInvite.objects.filter(eve_fleet=fleet, user=user).first()
+    invite = user_invite(fleet, user)
     if invite:
         try:
             say_in(invite)
@@ -152,8 +153,12 @@ def sign_up(request, fleet):
     if not user_characters(request.user):
         return 400, ErrorResponse(detail="Add a character first")
     with transaction.atomic():
-        # A double press waits here, then finds the ships of the first.
+        # A double press waits here, then finds the ships of the first. So
+        # does one while the FC removes this pilot.
         User.objects.select_for_update().get(id=request.user.id)
+        refusal = join_refusal(fleet, request.user)
+        if refusal:
+            return 400, ErrorResponse(detail=refusal)
         if not my_volunteers(fleet, request.user).exists():
             plan = coming_plan(fleet, request.user)
             if plan.picks:
@@ -197,9 +202,7 @@ def delete_fleet_coming(request, fleet_id: int):
     if refused:
         return refused
     forget_coming(fleet, request.user)
-    invite = EveFleetInvite.objects.filter(
-        eve_fleet=fleet, user=request.user
-    ).first()
+    invite = user_invite(fleet, request.user)
     try:
         if invite:
             sit_out(invite)

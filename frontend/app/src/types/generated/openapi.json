@@ -1666,6 +1666,37 @@
         "title": "AmountsBreakdown",
         "type": "object"
       },
+      "AnotherShipRequest": {
+        "description": "Pilots, for all their ships, or single ships.",
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "user_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "title": "User Ids",
+            "type": "array"
+          },
+          "volunteer_ids": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "title": "Volunteer Ids",
+            "type": "array"
+          }
+        },
+        "title": "AnotherShipRequest",
+        "type": "object"
+      },
       "AnswerInput": {
         "properties": {
           "question_key": {
@@ -27223,6 +27254,17 @@
             ],
             "title": "My Invite Wave"
           },
+          "my_join_block": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Join Block"
+          },
           "objective": {
             "anyOf": [
               {
@@ -30307,6 +30349,27 @@
           "ok"
         ],
         "title": "ExitSurveySubmitResponse",
+        "type": "object"
+      },
+      "ExpireInvitesRequest": {
+        "properties": {
+          "invite_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 1000,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Ids"
+          }
+        },
+        "title": "ExpireInvitesRequest",
         "type": "object"
       },
       "ExportAcceptRequest": {
@@ -37880,6 +37943,348 @@
         "title": "FleetParticipantsShipFlown",
         "type": "object"
       },
+      "FleetPilot": {
+        "description": "One player on a fleet, by their primary character.",
+        "properties": {
+          "answered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "asked_seat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked Seat Id"
+          },
+          "asked_ship_type_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asked Ship Type Id"
+          },
+          "character_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character Id"
+          },
+          "character_name": {
+            "title": "Character Name",
+            "type": "string"
+          },
+          "confidence": {
+            "default": "",
+            "title": "Confidence",
+            "type": "string"
+          },
+          "corporation_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corporation Name"
+          },
+          "dm_delivered": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dm Delivered"
+          },
+          "invite_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Id"
+          },
+          "invited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invited At"
+          },
+          "is_fc": {
+            "default": false,
+            "title": "Is Fc",
+            "type": "boolean"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "reping_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reping At"
+          },
+          "ships": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FleetPilotShip"
+            },
+            "title": "Ships",
+            "type": "array"
+          },
+          "source_kind": {
+            "default": "",
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "source_name": {
+            "default": "",
+            "title": "Source Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "character_name",
+          "status"
+        ],
+        "title": "FleetPilot",
+        "type": "object"
+      },
+      "FleetPilotSeat": {
+        "description": "A ship card.",
+        "properties": {
+          "group_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Group Ids",
+            "type": "array"
+          },
+          "have": {
+            "title": "Have",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "likely": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likely"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending"
+          },
+          "ship_type_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Ship Type Ids",
+            "type": "array"
+          },
+          "short": {
+            "title": "Short",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "target",
+          "have",
+          "short",
+          "ship_type_ids",
+          "group_ids"
+        ],
+        "title": "FleetPilotSeat",
+        "type": "object"
+      },
+      "FleetPilotShip": {
+        "properties": {
+          "character_id": {
+            "title": "Character Id",
+            "type": "integer"
+          },
+          "character_name": {
+            "title": "Character Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pick_again": {
+            "default": false,
+            "title": "Pick Again",
+            "type": "boolean"
+          },
+          "seat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat Id"
+          },
+          "ship_type_id": {
+            "title": "Ship Type Id",
+            "type": "integer"
+          },
+          "volunteer_id": {
+            "title": "Volunteer Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "volunteer_id",
+          "character_id",
+          "character_name",
+          "ship_type_id",
+          "name"
+        ],
+        "title": "FleetPilotShip",
+        "type": "object"
+      },
+      "FleetPilotsResponse": {
+        "properties": {
+          "can_change": {
+            "title": "Can Change",
+            "type": "boolean"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "coming": {
+            "title": "Coming",
+            "type": "integer"
+          },
+          "fleet_id": {
+            "title": "Fleet Id",
+            "type": "integer"
+          },
+          "names_hidden": {
+            "title": "Names Hidden",
+            "type": "boolean"
+          },
+          "pilots": {
+            "items": {
+              "$ref": "#/components/schemas/FleetPilot"
+            },
+            "title": "Pilots",
+            "type": "array"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/FleetPilotSeat"
+            },
+            "title": "Seats",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fleet_id",
+          "can_manage",
+          "can_change",
+          "names_hidden",
+          "coming",
+          "pilots",
+          "seats"
+        ],
+        "title": "FleetPilotsResponse",
+        "type": "object"
+      },
       "FleetPingPreviewRequest": {
         "description": "The fleet form's fields that shape the start ping.",
         "properties": {
@@ -45315,6 +45720,23 @@
           "detail"
         ],
         "title": "InviteCandidate",
+        "type": "object"
+      },
+      "InviteIdsResponse": {
+        "description": "The invites that changed.",
+        "properties": {
+          "invite_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Invite Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invite_ids"
+        ],
+        "title": "InviteIdsResponse",
         "type": "object"
       },
       "InvitePilot": {
@@ -62423,6 +62845,19 @@
         "title": "PilotAchievements",
         "type": "object"
       },
+      "PilotCountResponse": {
+        "properties": {
+          "pilots": {
+            "title": "Pilots",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pilots"
+        ],
+        "title": "PilotCountResponse",
+        "type": "object"
+      },
       "PilotDeploymentDetail": {
         "properties": {
           "code": {
@@ -71251,6 +71686,29 @@
         "title": "RejectCorporationApplicationRequest",
         "type": "object"
       },
+      "RemovePilotsRequest": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Note",
+            "type": "string"
+          },
+          "user_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "title": "User Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_ids"
+        ],
+        "title": "RemovePilotsRequest",
+        "type": "object"
+      },
       "RepairAnalysis": {
         "description": "Analysis of repairs to another ship",
         "properties": {
@@ -71306,6 +71764,27 @@
           "category"
         ],
         "title": "RepairAnalysis",
+        "type": "object"
+      },
+      "RepingRequest": {
+        "properties": {
+          "invite_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 1000,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Ids"
+          }
+        },
+        "title": "RepingRequest",
         "type": "object"
       },
       "RepingResponse": {
@@ -72669,6 +73148,23 @@
           }
         },
         "title": "RestoreBody",
+        "type": "object"
+      },
+      "RestoreInvitesRequest": {
+        "properties": {
+          "invite_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "title": "Invite Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invite_ids"
+        ],
+        "title": "RestoreInvitesRequest",
         "type": "object"
       },
       "RestrictedResponse": {
@@ -90801,6 +91297,11 @@
             },
             "title": "Picks",
             "type": "array"
+          },
+          "removed": {
+            "default": 0,
+            "title": "Removed",
+            "type": "integer"
           },
           "will_dm": {
             "title": "Will Dm",
@@ -115982,6 +116483,70 @@
         ]
       }
     },
+    "/api/fleets/{fleet_id}/invites/expire": {
+      "post": {
+        "description": "End the invites nobody answered: these, or all of them. They don't count toward the weekly cap any more.",
+        "operationId": "fleets_endpoints_private_pilots_post_expire_invites",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fleet_id",
+            "required": true,
+            "schema": {
+              "title": "Fleet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpireInvitesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteIdsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "AuthBearer": []
+          }
+        ],
+        "summary": "Post Expire Invites",
+        "tags": [
+          "Fleets"
+        ]
+      }
+    },
     "/api/fleets/{fleet_id}/invites/me/in": {
       "post": {
         "description": "Say I'm in to a fleet you were invited to without picking a ship yet. Picking ships says I'm in too.",
@@ -116180,7 +116745,7 @@
     },
     "/api/fleets/{fleet_id}/invites/reping": {
       "post": {
-        "description": "DM everyone who hasn't answered once more. Private fleets only, sent by a Strategic FC. At most once every 15 minutes per fleet.",
+        "description": "DM the pilots who haven't answered once more: these invites, or all of them. Each pilot at most once every 15 minutes, and once a day on a standard fleet.",
         "operationId": "fleets_endpoints_private_invites_post_reping",
         "parameters": [
           {
@@ -116193,6 +116758,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RepingRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "required": false
+        },
         "responses": {
           "202": {
             "content": {
@@ -116308,6 +116890,70 @@
           }
         ],
         "summary": "Post Resolve Names",
+        "tags": [
+          "Fleets"
+        ]
+      }
+    },
+    "/api/fleets/{fleet_id}/invites/restore": {
+      "post": {
+        "description": "Undo an expiry. Leaves out pilots another standard fleet invited meanwhile.",
+        "operationId": "fleets_endpoints_private_pilots_post_restore_invites",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fleet_id",
+            "required": true,
+            "schema": {
+              "title": "Fleet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreInvitesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteIdsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "AuthBearer": []
+          }
+        ],
+        "summary": "Post Restore Invites",
         "tags": [
           "Fleets"
         ]
@@ -117490,6 +118136,178 @@
           }
         ],
         "summary": "Get Fleet Participants",
+        "tags": [
+          "Fleets"
+        ]
+      }
+    },
+    "/api/fleets/{fleet_id}/pilots": {
+      "get": {
+        "description": "Who is coming, one row per player with their ships. Who manages the fleet's invites also gets who hasn't answered, who is out, and each invite.",
+        "operationId": "fleets_endpoints_private_pilots_get_fleet_pilots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fleet_id",
+            "required": true,
+            "schema": {
+              "title": "Fleet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetPilotsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "AuthBearer": []
+          }
+        ],
+        "summary": "Get Fleet Pilots",
+        "tags": [
+          "Fleets"
+        ]
+      }
+    },
+    "/api/fleets/{fleet_id}/pilots/another-ship": {
+      "post": {
+        "description": "Take these pilots' ships, or these ships, off an upcoming fleet and ask the pilots for another over Discord. They stay invited.",
+        "operationId": "fleets_endpoints_private_pilots_post_another_ship",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fleet_id",
+            "required": true,
+            "schema": {
+              "title": "Fleet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnotherShipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotCountResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "AuthBearer": []
+          }
+        ],
+        "summary": "Post Another Ship",
+        "tags": [
+          "Fleets"
+        ]
+      }
+    },
+    "/api/fleets/{fleet_id}/pilots/remove": {
+      "post": {
+        "description": "Take these pilots off an upcoming fleet and tell them over Discord. They can't join it or be invited to it again.",
+        "operationId": "fleets_endpoints_private_pilots_post_remove_pilots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fleet_id",
+            "required": true,
+            "schema": {
+              "title": "Fleet Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovePilotsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PilotCountResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "AuthBearer": []
+          }
+        ],
+        "summary": "Post Remove Pilots",
         "tags": [
           "Fleets"
         ]

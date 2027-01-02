@@ -26,6 +26,7 @@ from fleets.helpers.private_fleets import (
     _group_ids_by_type,
     _line_matches,
     invite_blocks,
+    removed_user_ids,
     volunteer_hulls,
 )
 from fleets.models import (
@@ -127,10 +128,10 @@ def line_owners(fleet: EveFleet, target: EveFleetShipTarget) -> dict:
 
     type_ids = line_type_ids(target)
     invited = set(
-        EveFleetInvite.objects.filter(eve_fleet=fleet).values_list(
-            "user_id", flat=True
-        )
-    )
+        EveFleetInvite.objects.unexpired()
+        .filter(eve_fleet=fleet)
+        .values_list("user_id", flat=True)
+    ) | removed_user_ids(fleet)
     if fleet.created_by_id:
         invited.add(fleet.created_by_id)
     assets = list(

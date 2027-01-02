@@ -408,7 +408,8 @@ class AssociateVisibilityTests(GroupFleetTestBase):
         fleet = self.alliance_fleet()
         clear_feature_cache()
         self.status(self.line, fleet)
-        with self.assertNumQueries(14):
+        # Two of them ask if the FC took the pilot off or expired their invite.
+        with self.assertNumQueries(16):
             self.status(self.line, fleet)
 
     def test_alliance_pilots_are_unchanged(self):
