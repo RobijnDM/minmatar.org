@@ -75,6 +75,14 @@ describe('tribe activity specs', () => {
         expect(contributors.value(values)).toBe('3')
         expect(contributors.detail!(values)).toBe('2 proposed · 1 reviewed')
     })
+
+    it('titles the freight list as a leaderboard of contracts and ISK', () => {
+        const leaderboard = TRIBE_ACTIVITY_BY_CODE['supply.freighters'].contributors!(t)
+        const values = { contracts_completed: 12, isk_rewards: 2_400_000_000 }
+        expect(leaderboard.title).toBe('Hauling leaderboard')
+        expect(leaderboard.value(values)).toBe('12')
+        expect(leaderboard.detail!(values)).toBe('2.4B\u00a0ISK')
+    })
 })
 
 describe('fill_template', () => {

@@ -37,6 +37,8 @@ export type TribeActivityAllTime = {
 }
 
 export type TribeActivityContributors = {
+    /** Replaces the "Top contributors" heading. */
+    title?: string
     metric_label: string
     value: (values: Values) => string
     detail?: (values: Values) => string
@@ -144,6 +146,12 @@ export const TRIBE_ACTIVITY_BY_CODE: Record<string, TribeActivitySpec> = {
                 value: `${format_volume_m3(total_number(totals, 'avg_volume_per_contract'))} m³`,
             },
         ],
+        contributors: (t) => ({
+            title: t('tribes.activity.freighters.leaderboard'),
+            metric_label: t('tribes.activity.freighters.leaderboard_metric'),
+            value: (values) => count(values.contracts_completed),
+            detail: (values) => format_isk(values.isk_rewards ?? 0),
+        }),
     },
     'supply.market': {
         metrics: (t, totals, highlights) => [

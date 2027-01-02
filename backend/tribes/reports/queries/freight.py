@@ -1,12 +1,67 @@
-"""Freight program aggregate stats (FL33T freight corp contracts)."""
+"""Freight program stats and hauling leaderboard (FL33T freight corp contracts)."""
 
 from statistics import median
 
-from freight.models import FreightContract
+from freight.helpers.contract_display import (
+    completed_by_display,
+    resolve_characters,
+)
+from freight.models import FreightContract, freight_corporation_id
 from tribes.reports.queries.common import period_window
 from tribes.reports.types import PeriodBounds, ReportScope
 
-COLUMNS = []
+COLUMNS = [
+    "primary_character_name",
+    "contracts_completed",
+    "isk_rewards",
+]
+
+
+def _leaderboard(contracts) -> list[dict]:
+    """Finished contracts and their rewards per hauler, most contracts first.
+
+    A hauler is whoever History shows as "Completed by": the acceptor's main.
+    A character the site doesn't know keeps its own row, with no name.
+    """
+    # Accepted in the corporation's name: no pilot to credit.
+    corporation_id = freight_corporation_id()
+    accepted = [
+        c
+        for c in contracts
+        if c.acceptor_id and c.acceptor_id != corporation_id
+    ]
+    characters = resolve_characters({c.acceptor_id for c in accepted})
+    haulers = {
+        acceptor_id: completed_by_display(character)
+        for acceptor_id, character in characters.items()
+    }
+
+    rows = {}
+    for c in accepted:
+        hauler = haulers.get(c.acceptor_id)
+        character_id = hauler.character_id if hauler else c.acceptor_id
+        row = rows.setdefault(
+            character_id,
+            {
+                "primary_character_id": character_id,
+                "primary_character_name": (
+                    (hauler.character_name or "") if hauler else ""
+                ),
+                "contracts_completed": 0,
+                "isk_rewards": 0.0,
+            },
+        )
+        row["contracts_completed"] += 1
+        row["isk_rewards"] += float(c.reward or 0)
+
+    return sorted(
+        rows.values(),
+        key=lambda row: (
+            -row["contracts_completed"],
+            -row["isk_rewards"],
+            row["primary_character_name"].lower(),
+        ),
+    )
 
 
 def run_freight_report(
@@ -65,7 +120,7 @@ def run_freight_report(
         "avg_accept_to_complete_hours": accept_complete["avg"],
         "avg_volume_per_contract": round(total_volume / len(contracts), 2),
     }
-    return [], totals, COLUMNS
+    return _leaderboard(contracts), totals, COLUMNS
 
 
 def _empty_totals():
