@@ -589,6 +589,11 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
 - **A form's button comes after the last question.** The bottom bar may hold the same button while that one is out of view, and
   never a count of what is left. What is missing shows on the question itself: an outline and one line that says what to do.
   *Why:* a bar that counted the answers left was questioned at first sight.
+- **Time a long form on a phone in the first round.** Count the taps, the scrolling and the typing, then take some of each away: bring the
+  next question up after an answer, keep the button in view, let a skipped row count as N/A, and keep the answers if the pilot leaves.
+  Put a microphone in the text boxes. Say beside each one how the answers stay accurate.
+  *Why:* the survey's phone boards were tidy and shorter, and the first question was still how to fill it out faster, and whether pilots
+  could talk instead of type.
 - **Keep the same layout for the same job.** Members uses the same queue-and-review layout as Requests, with
   different filters, header buttons and tab names.
   *Why:* a chief learns one screen. Two layouts for "look at a pilot and act" doubled what they had to learn.
@@ -992,6 +997,9 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
   pilots are in it. Put that beside the question.
   *Why:* "should Diplomats see it?" came back with "I don't think we have a diplomats role". We did, as a tribe group with two pilots.
 - **Don't say "none" to someone who can't see what there is.** Leave the whole tab or section out. An empty one would be wrong, and they might act on it.
+- **Check what a form promises about who reads it.** Follow an answer to the page where it is shown, and compare. If the live words are
+  wrong, offer the fix on its own right away, and don't wait for the redesign.
+  *Why:* the survey said that answers were never attributed to the pilot, and the results page showed a name beside each written one.
 - **Say when the pilot does all the work.** On a tool that only plans, put the steps they do themselves first, and repeat it where they
   act. Name the button after what it makes ("Make purchase list") and the total after who pays ("You pay in Jita").
   *Why:* "Order fittings" read as if someone would buy, move and fit them.
