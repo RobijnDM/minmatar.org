@@ -254,6 +254,11 @@ An assistant proposes a doctrine's staging locations with its other changes; the
 the other way is the Django admin. A request's diff lists the locations added and removed, and one its reader may not
 know about (`backend/structures/stagings.py`) shows as "A hidden or retired location".
 
+### Checking a proposed fit in Pyfa
+
+"Copy fit" beside a fit's diff on `/ships/doctrines/review/` copies the whole fit as proposed, in EFT, without the removed
+lines or the + and - marks. A proposed refit has it too; a change that leaves the fit alone doesn't (`proposed_eft`).
+
 ### Restoring
 
 Restoring applies the old values as a new version, so nothing is overwritten. Fitting admins restore directly; other

@@ -17,6 +17,7 @@ export default {
     },
     argTypes: {
         diffs: { control: 'object', description: 'The changed fields, each with its labelled lines (DoctrineChangeDiff).' },
+        copy_name: { control: 'text', description: 'The fit\'s name: puts Copy fit beside a fit\'s diff.' },
     },
     args: { diffs: [diff_name] },
 }
@@ -39,6 +40,19 @@ export const ContextLines = {
     play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
         const kinds = Array.from(canvasElement.querySelectorAll('.change-diff__line')).map(l => l.getAttribute('data-kind'))
         await expect(kinds).toEqual(['same', 'del', 'add', 'same'])
+    },
+}
+
+export const CopyTheProposedFit = {
+    args: { diffs: [diff_name, diff_fit], copy_name: 'Rifter Fleet Issue (Amamake)' },
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+        await expect(within(canvasElement).getAllByRole('button', { name: 'Copy fit' }).length).toBe(1)
+        await expect(canvasElement.querySelector<HTMLTextAreaElement>('#change-eft_format')?.value).toBe([
+            '[Rifter, Amamake tackle]',
+            '200mm AutoCannon II, Republic Fleet EMP S',
+            'Small Nosferatu II',
+            'Warp Scrambler II',
+        ].join('\n'))
     },
 }
 

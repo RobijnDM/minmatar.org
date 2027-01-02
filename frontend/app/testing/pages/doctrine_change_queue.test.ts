@@ -2,7 +2,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import * as jose from 'jose'
-import { change_by_assistant, change_pending_reviewer, fit_check_short } from '../../rust/fixtures/features/content'
+import { change_by_assistant, change_pending_reviewer, change_pending_submitter, fit_check_short } from '../../rust/fixtures/features/content'
 
 const api = vi.hoisted(() => ({ list: vi.fn(), detail: vi.fn(), review: vi.fn(), editor: { value: true } }))
 vi.mock('@helpers/api.minmatar.org/doctrine_changes', () => ({
@@ -64,6 +64,20 @@ describe('doctrine review stream', () => {
     test('a link opens the request it names, and one already decided opens the newest', async () => {
         expect(open_row((await render('?kind=fitting&id=31')).html)).toBe('Rifter Fleet Issue (Amamake)')
         expect(open_row((await render('?kind=doctrine&id=31')).html)).toBe('Hurricane Fleet Issue')
+    })
+
+    test('the open request offers the whole proposed fit to copy', async () => {
+        const { html } = await render()
+        expect(html).toContain('Copy fit')
+        expect(html).toMatch(/<textarea[^>]*id="change-eft_format"[^>]*>\[Rifter, Amamake tackle\]\n200mm AutoCannon II, Republic Fleet EMP S\nSmall Nosferatu II\nWarp Scrambler II<\/textarea>/)
+    })
+
+    test('a request that leaves the fit alone has nothing to copy', async () => {
+        api.list.mockResolvedValue([change_pending_submitter])
+        api.detail.mockResolvedValue({ ...change_pending_submitter, fit_check: null })
+        const { html } = await render()
+        expect(html).toContain('Amamake Defence Doctrine')
+        expect(html).not.toContain('Copy fit')
     })
 
     test('a decision opens the next request and the URL follows it', async () => {

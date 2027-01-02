@@ -57,7 +57,7 @@ const target_path = change_request.kind === 'doctrine'
 
         {change_request.submit_note && <blockquote class="[ change-request-note ]">{change_request.submit_note}</blockquote>}
         {fit_check && <FitCheck fit_check={fit_check} />}
-        <ChangeDiff diffs={change_request.diffs} />
+        <ChangeDiff diffs={change_request.diffs} copy_name={change_request.target_name} />
 
         {change_request.review_note && <p><em>{change_request.review_note}</em></p>}
 

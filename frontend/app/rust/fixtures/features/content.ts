@@ -142,7 +142,7 @@ const lines = (...entries: [string, string][]): DoctrineChangeDiff['lines'] => e
 
 export const diff_name: DoctrineChangeDiff = { field: 'name', label: 'name', lines: lines(['del', 'Rifter Fleet Issue (Amamake)'], ['add', 'Rifter Fleet Issue (Amamake v2)']) }
 export const diff_description: DoctrineChangeDiff = { field: 'description', label: 'description', lines: lines(['same', 'Standing tackle doctrine.'], ['del', 'Bring two scram, one web.'], ['add', 'Bring one scram, one web, one neut.'], ['same', 'Contact the FC before you undock.']) }
-export const diff_fit: DoctrineChangeDiff = { field: 'eft', label: 'fit', lines: lines(['same', '[Rifter, Amamake tackle]'], ['del', '200mm AutoCannon II, Republic Fleet Phased Plasma S'], ['add', '200mm AutoCannon II, Republic Fleet EMP S'], ['add', 'Small Nosferatu II'], ['same', 'Warp Scrambler II']) }
+export const diff_fit: DoctrineChangeDiff = { field: 'eft_format', label: 'EFT', lines: lines(['same', '[Rifter, Amamake tackle]'], ['del', '200mm AutoCannon II, Republic Fleet Phased Plasma S'], ['add', '200mm AutoCannon II, Republic Fleet EMP S'], ['add', 'Small Nosferatu II'], ['same', 'Warp Scrambler II']) }
 
 const request = (id: number, kind: 'doctrine' | 'fitting', target_name: string, extra: Partial<DoctrineChangeRequestRow>): DoctrineChangeRequestRow => ({
     id,

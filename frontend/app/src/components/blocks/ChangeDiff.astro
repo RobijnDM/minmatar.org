@@ -1,24 +1,48 @@
 ---
+import { i18n } from '@helpers/i18n'
+const { t } = i18n(Astro.url)
+
 import type { DoctrineChangeDiff } from '@dtypes/api.minmatar.org'
 
+import { short_fit_name } from '@helpers/doctrine_groups'
+import { proposed_eft } from '@helpers/doctrine_change_review'
+import { copied_named } from '@helpers/toast'
+
+import ClipboardButton from '@components/blocks/ClipboardButton.astro'
+import FlexInline from '@components/compositions/FlexInline.astro'
 import Flexblock from '@components/compositions/Flexblock.astro'
 
 interface Props {
     diffs:              DoctrineChangeDiff[];
+    /** The fit's name: puts Copy fit beside a fit's diff, which copies the whole fit as proposed. */
+    copy_name?:         string;
     [propName: string]: any;
 }
 
 const MARKS:Record<string, string> = { add: '+', del: '-', same: ' ' }
 
-const { diffs, ...attributes } = Astro.props
+const { diffs, copy_name, ...attributes } = Astro.props
 
 delete attributes.class
+
+const blocks = diffs.map((diff) => ({ ...diff, eft: copy_name ? proposed_eft(diff) : null }))
 ---
 
 <Flexblock gap="var(--space-s)" class:list={['[ change-diff ]', Astro.props.class]} {...attributes}>
-    {diffs.map((diff) =>
+    {blocks.map((diff) =>
         <Flexblock gap="var(--space-3xs)">
-            <strong class="[ change-diff__label ]">{diff.label}</strong>
+            <FlexInline justification="space-between" gap="var(--space-2xs)">
+                <strong class="[ change-diff__label ]">{diff.label}</strong>
+                {copy_name && diff.eft &&
+                    <ClipboardButton
+                        id={`change-${diff.field}`}
+                        text={t('fitting_view.copy')}
+                        copied_text={copied_named(t, short_fit_name(copy_name))}
+                        source="change-review"
+                        variant="secondary"
+                    >{diff.eft}</ClipboardButton>
+                }
+            </FlexInline>
             <div class="[ change-diff__lines ]">
                 {diff.lines.map((line) =>
                     <span class="[ change-diff__line ]" data-kind={line.kind}>{`${MARKS[line.kind] ?? ' '} ${line.text}`}</span>
