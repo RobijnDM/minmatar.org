@@ -658,6 +658,14 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
 - **Tabs for places are our staging and our deployment.** The deployment comes first while there is one. What has no place goes in the
   home staging's tab, not in a tab of its own, and what flies from both is in both.
   *Why:* a third tab, "Elsewhere", was drawn for doctrines nobody had placed yet. It was the one thing cut.
+- **When two things need telling apart, name only the unusual one.** Plain text after the name is enough. Then let the background do the
+  rest: a tab that is a place has that place's picture.
+  *Why:* "Deployment" and "Home" were drawn on two tabs, and "home prolly isn't needed" came back. A red badge was weighed and
+  turned down. Both tabs had been sharing Amamake's background, so the deployment looked like home.
+- **Something that isn't one of the list's items gets a row of its own.** A video or a call to action in the last empty place looks like one
+  more item, and moves each time the list grows. Put it across the full width after the list, and widen the last cards so no gap is left above it.
+  *Why:* a trailer was drawn in the sixth place beside five doctrines. The board for six, where it ran across the page, was the one liked
+  most. It was only there because one item more than fits is always drawn.
 - **Keep the list in view while the detail scrolls.** The queue is sticky so the next pilot is one click away.
 - **Picking several is in plain view.** When people act on many rows at once, every row has its checkbox and ticking one opens the
   bottom bar with the count and the actions. Dim an action that fits nobody ticked. The confirm names who changes and counts who won't.

@@ -3,6 +3,9 @@
 Status: built ([#4280](https://github.com/minmatarfleet/minmatar.org/issues/4280)). The screens are the images in this folder: the site's own code, with real doctrines and
 made-up Ready marks. "Forward base" stands in for the deployment's name.
 
+The deployment's tab is changed by [doctrine-deployment](../doctrine-deployment/README.md): a word on the tab, the campaign's background
+and its trailer.
+
 The list gets a tab for each place we fly from, and loses its search box and red outline. It replaces the list in
 [doctrines](../doctrines/README.md). The page for one doctrine stays as it is there.
 
