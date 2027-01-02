@@ -285,7 +285,7 @@ class FreightReportTestCase(TestCase):
             self.group, period, ReportScope.PROGRAM, {}
         )
         self.assertEqual(rows, [])
-        self.assertEqual(columns, [])
+        self.assertIn("isk_rewards", columns)
         self.assertEqual(totals["contracts_completed"], 0)
         self.assertEqual(totals["avg_volume_per_contract"], 0.0)
         self.assertEqual(totals["total_volume_m3"], 0.0)

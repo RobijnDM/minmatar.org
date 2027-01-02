@@ -39,6 +39,8 @@ const all_time = has_data && activity.all_time
     : null
 const contributor_spec = activity.contributors?.(t)
 const show_lower = Boolean(activity.block || contributor_spec)
+// Contributors with nothing to sit beside take the full width.
+const only_contributors = Boolean(contributor_spec && !activity.block && !all_time)
 // Lists that name pilots or quote tickets only reach roster viewers.
 const private_block_hidden = (activity.block === 'fixed' && !highlights.fixed)
 ---
@@ -76,7 +78,13 @@ const private_block_hidden = (activity.block === 'fixed' && !highlights.fixed)
                     )}
                 </Grid>
 
-                {show_lower &&
+                {only_contributors && contributor_spec ?
+                    <ActivityContributors
+                        spec={contributor_spec}
+                        contributors={showcase?.contributors ?? []}
+                        can_see_names={can_see_names}
+                    />
+                    : show_lower &&
                     <FluidFixed width="22rem" gap="var(--space-l)" breakpoint="55%">
                         <Flexblock gap="var(--space-m)">
                             {!private_block_hidden && <>

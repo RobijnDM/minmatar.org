@@ -67,7 +67,7 @@ pipenv run python manage.py town_hall_report \
 | Supply | `supply.mining` | Volume m³ + ore ISK; top 5 (alliance default) |
 | Supply | `supply.planetary-interaction` | Gross PI ISK; top 5 roster |
 | Supply | `supply.production` | Delivered/committed units + margin; top 5 by delivered margin. Ranks are Capital Production and Subcapital Production |
-| Supply | `supply.freighters` | Program totals only (contracts, ISK, m³, completion hours) |
+| Supply | `supply.freighters` | Program totals (contracts, ISK, m³, completion hours) and one row per hauling main (contracts, ISK in rewards) |
 | Combat | `pulse.fleet-commanders` | Fleets led; top 5 alliance-wide |
 
 **Manual (narrative only — no query data):**

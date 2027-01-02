@@ -27,7 +27,7 @@ import ActivityBlock from '@components/blocks/tribe_activity/ActivityBlock.astro
 
 <ActivityBlock
     class:list={['[ activity-contributors ]', Astro.props.class]}
-    title={t('tribes.showcase.contributors')}
+    title={spec.title ?? t('tribes.showcase.contributors')}
     caption={spec.metric_label}
     {...attributes}
 >
@@ -53,7 +53,7 @@ import ActivityBlock from '@components/blocks/tribe_activity/ActivityBlock.astro
                             <span class="[ activity-contributors__portrait ]" aria-hidden="true"></span>
                         }
                         <span class="[ activity-contributors__who ]">
-                            <span class="[ activity-contributors__name ]">{contributor.character_name}</span>
+                            <span class="[ activity-contributors__name ]">{contributor.character_name || t('tribes.showcase.unknown_pilot')}</span>
                             {spec.detail &&
                                 <span class="[ activity-contributors__detail ]">{spec.detail(contributor.values ?? {})}</span>
                             }
