@@ -4,7 +4,7 @@
  * them this viewer may see named, and which doctrines they are ready for.
  */
 import type { DoctrineBoard } from '@dtypes/api.minmatar.org'
-import type { DoctrineType, DoctrineTypes } from '@dtypes/layout_components'
+import type { DoctrineType } from '@dtypes/layout_components'
 import { compare_doctrines } from '@helpers/doctrine_order'
 
 export type DoctrinePlaceKind = DoctrineBoard['places'][number]['kind']
@@ -22,13 +22,11 @@ export interface DoctrinePlace {
     items:      DoctrineListItem[]
 }
 
-/** What the FC calls first comes first; inside a type, small hulls to large. */
-const TYPE_ORDER:readonly DoctrineTypes[] = ['strategic', 'capital', 'non_strategic', 'experimental']
-
-const compare_items = ({ doctrine: a }:DoctrineListItem, { doctrine: b }:DoctrineListItem) =>
-    TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || compare_doctrines(a, b)
-
-/** Without a board (the request failed) every doctrine is under one unnamed place. */
+/**
+ * Inside a place, small hulls to large by the ship on the card, whatever the
+ * doctrine's type. Without a board (the request failed) every doctrine is under
+ * one unnamed place.
+ */
 export function doctrine_places(doctrines:DoctrineType[], board:DoctrineBoard | null):DoctrinePlace[] {
     const by_id = new Map(doctrines.map((doctrine) => [doctrine.id, doctrine]))
     const places:DoctrinePlace[] = (board?.places ?? []).map(({ kind, name, doctrines: rows }) => ({
@@ -46,7 +44,7 @@ export function doctrine_places(doctrines:DoctrineType[], board:DoctrineBoard | 
     if (home) home.items.push(...unplaced)
     else places.push({ kind: 'home', name: null, items: unplaced })
     return places
-        .map((place) => ({ ...place, items: place.items.slice().sort(compare_items) }))
+        .map((place) => ({ ...place, items: place.items.slice().sort((a, b) => compare_doctrines(a.doctrine, b.doctrine)) }))
         .filter(({ items }) => items.length > 0)
 }
 

@@ -81,7 +81,8 @@ The rules are in `fittings/helpers/doctrine_variants.py` and `fittings/helpers/d
 deployments first, then the home staging (`backend/fittings/helpers/doctrine_places.py`). A doctrine flown from several is in
 each, and one with no location, or only ones the viewer doesn't get a place for, is under the home staging. The list
 (`/ships/doctrines/`) has a tab for each place, kept in the address as `?tab=`, and no tabs when there is one place. The row
-shows each doctrine once, under its first place.
+shows each doctrine once, under its first place. Both run from small hulls to large by the ship on the card (battleships
+after battlecruisers, capitals last), whatever the doctrine's type (`frontend/app/src/helpers/doctrine_order.ts`).
 A deployment the viewer may not know about has no name; the rules are those of `GET /api/structures/locations/stagings`
 (`backend/structures/stagings.py`). Signed in, it also says whether the pilot is ready.
 The doctrines themselves (`GET /api/doctrines` and `/api/doctrines/{id}`) follow the same rules: `location_ids` leaves out

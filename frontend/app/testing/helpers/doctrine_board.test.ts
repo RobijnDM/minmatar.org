@@ -11,15 +11,30 @@ const doctrine = (id: number, type: DoctrineTypes = 'non_strategic', extra: Part
 const listed = (places: ReturnType<typeof doctrine_places>) => places.map(({ kind, name, items }) => [kind, name, items.map(({ doctrine, ready }) => [doctrine.id, ready])])
 
 describe('the doctrines by place', () => {
-    test('keeps the places as the backend gives them, strategic ones first in each', () => {
+    test('keeps the places as the backend gives them', () => {
         const board: DoctrineBoard = { places: [
             { kind: 'deployed', name: 'Providence', doctrines: [{ doctrine_id: 1, ready: false }] },
             { kind: 'home', name: 'Amamake', doctrines: [{ doctrine_id: 2, ready: null }, { doctrine_id: 3, ready: true }] },
         ] }
-        expect(listed(doctrine_places([doctrine(1), doctrine(2), doctrine(3, 'strategic')], board))).toEqual([
+        expect(listed(doctrine_places([doctrine(1), doctrine(2), doctrine(3)], board))).toEqual([
             ['deployed', 'Providence', [[1, false]]],
-            ['home', 'Amamake', [[3, true], [2, null]]],
+            ['home', 'Amamake', [[2, null], [3, true]]],
         ])
+    })
+
+    test('lists small hulls before large ones whatever the type, by the ship on the card', () => {
+        const flown = (id: number, name: string, type: DoctrineTypes, ships: [string, string][]) => doctrine(id, type, {
+            name, primary_fittings: ships.map(([ship_name, ship_type], index) => ({ ...fit(id * 10 + index, ship_name), ship_type, doctrine_role: index ? 'damage' : 'fleet-support' }) as FittingItem),
+        })
+        const doctrines = [
+            flown(1, 'Abaddons', 'strategic', [['Guardian', 'Logistics'], ['Abaddon', 'Battleship']]),
+            flown(2, 'Ravens', 'non_strategic', [['Basilisk', 'Logistics'], ['Raven', 'Battleship']]),
+            flown(3, 'NFIs', 'experimental', [['Basilisk', 'Logistics'], ['Naga Fleet Issue', 'Attack Battlecruiser']]),
+            flown(4, 'Navy Cruisers', 'non_strategic', [['Exequror', 'Cruiser'], ['Augoror Navy Issue', 'Cruiser']]),
+            flown(5, 'Brawl Destroyers', 'experimental', [['Burst', 'Logistics Frigate'], ['Thrasher', 'Destroyer']]),
+        ]
+        const [{ items }] = doctrine_places(doctrines, null)
+        expect(items.map(({ doctrine }) => doctrine.name)).toEqual(['Brawl Destroyers', 'Navy Cruisers', 'NFIs', 'Abaddons', 'Ravens'])
     })
 
     test('without a board every doctrine is listed, with no state and no place named', () => {

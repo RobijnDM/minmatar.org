@@ -214,14 +214,14 @@ describe('the doctrine list', () => {
         expect(home).toBe('/ships/doctrines/?tab=home')
         const { document } = await page(DoctrineList, home!)
         expect(text(document, `${TABS}[aria-current]`)).toEqual(['Amamake'])
-        expect(text(document, '.doctrine-tile h2')).toEqual(['Napocs', 'Rifters'])
+        expect(text(document, '.doctrine-tile h2')).toEqual(['Rifters', 'Napocs'])
     })
 
     test('nothing deployed: the cards without tabs, whatever the address asks for', async () => {
         api.board.mockResolvedValue({ places: [{ kind: 'home', name: 'Amamake', doctrines: [{ doctrine_id: 5, ready: true }, { doctrine_id: 6, ready: false }] }] })
         const { document } = await page(DoctrineList, '/ships/doctrines/?tab=deployed')
         expect(document.querySelector(TABS)).toBeNull()
-        expect(text(document, '.doctrine-tile h2')).toEqual(['Napocs', 'Rifters'])
+        expect(text(document, '.doctrine-tile h2')).toEqual(['Rifters', 'Napocs'])
     })
 
     test('after an error the same tab loads, with the tabs the page could not draw', async () => {
@@ -270,7 +270,7 @@ describe('the doctrine list', () => {
         api.board.mockRejectedValue(new Error('down'))
         const { document } = await page(DoctrineList, '/ships/doctrines/')
         expect(document.querySelector(TABS)).toBeNull()
-        expect(text(document, '.doctrine-tile h2')).toEqual(['Napocs', 'Rifters'])
+        expect(text(document, '.doctrine-tile h2')).toEqual(['Rifters', 'Napocs'])
     })
 })
 
