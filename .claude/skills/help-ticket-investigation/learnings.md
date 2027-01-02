@@ -25,6 +25,16 @@ After appending, **fold any new durable rule into [SKILL.md](SKILL.md)**
 (Known failure classes or the workflow). If the rule already lives there,
 do not duplicate it — one clarifying clause at most.
 
+## 2027-01-02 — Hourly triage: invited to bring a ship they can sit in but not fight in
+
+**Category:** pulse.technology (one new ticket; tickets already answered or handled by a person skipped)
+**Verdict:** feature request (issue)
+**Discord:** one reply with the cause, how to decline, the asset privacy setting, the issue link and the auto-close line
+**PR:** skill only
+**Symptom vs cause:** A pilot who keeps a hull for travel was invited to bring it to a fight. Not a bug: the seat list checks the skills to sit in the hull, and not the skills for our fit. Readiness for the fit is already computed and the sign-up page uses it. Filed as #4315.
+**Durable rule:** `HullUse.can_fly` means hull skills; `CharacterFittingReadiness.doctrine_ready` means the fit. Say which one a screen uses. Fleet plans are not public: keep the fleet, its hulls and owner counts out of issues and these notes.
+**Skill update:** added the seat invite row.
+
 ## 2027-01-02 — Hourly triage: fill a seeding order's amounts by days or ISK
 
 **Category:** pulse.technology (one new ticket; tickets already answered or handled by a person skipped)
