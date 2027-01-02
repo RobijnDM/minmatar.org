@@ -1091,8 +1091,20 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
 - **Something that locks people out stays a pop-up.** A toast is for what has happened. Don't make a warning quieter when ignoring it costs
   pilots their access.
   *Why:* the pop-up about expired tokens was drawn as a toast with a Fix button. It was the one change sent back.
-- **Try a shared part over each kind of window.** Open it above a dialog, a full-screen viewer and a phone drawer, and look.
-  *Why:* the live toast was hidden behind an open fit, because native dialogs sit above everything else on the page.
+- **Try a shared part over each kind of window, and count what it covers.** Open it above a dialog, a full-screen viewer and a phone drawer,
+  and look. For anything that floats, run a script over every page, just opened and scrolled to the end, and count the buttons and fields under
+  each place it could stand. Forms end at the bottom, so nothing floats there.
+  *Why:* the live toast was hidden behind an open fit, because native dialogs sit above everything else on the page. Once built, it covered
+  Approve and Reject at the bottom centre, and came back the next day. A count over 90 pages picked the place in one round.
+- **Give a shared part one size, and put what varies on a line that can be cut.** Draw it with the longest name on the site. The result stays
+  whole, the name is cut, and a test holds the limit, so nobody building a page has to remember it.
+  *Why:* toasts grew with their words, so two in a row had different sizes. "Force truncating" was asked for.
+- **Say good, careful or bad with a shape and a color.** Green tick, amber triangle, red cross. "It worked, but" is its own kind, not a failure.
+  *Why:* a gold tick and a red box didn't "clearly communicate good / bad", and a claim that was approved looked like an error.
+- **What leaves by itself shows when.** Seconds and a bar that runs down, both stopped while it is pointed at. What stays has neither.
+  *Why:* the first boards only said "5 seconds" in a caption. The timer was the one thing asked for after they were shared.
+- **Make one board that works when the change is about time.** Put real buttons over the page's screenshot, so the person can press one and watch.
+  *Why:* a bar running down can't be judged from a still. It was approved on the next message.
 - **Show what is on its way in the list it will join.** Someone invited, ordered or booked goes in the list people open to look for them,
   with how long is left.
   *Why:* waiting invites had a tab of their own, and the members page seemed to say that nothing had been sent.

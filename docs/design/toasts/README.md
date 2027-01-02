@@ -2,7 +2,7 @@
 
 Status: approved ([#4243](https://github.com/minmatarfleet/minmatar.org/issues/4243)). Every area is built.
 How to use it is in `docs/frontend-design.md`, "Toasts". The screens are the images in this folder: the site's own code with test data, so don't use their figures to
-check a build. [audit.md](audit.md) lists all 261 messages by area, with today's words and the new ones.
+check a build. Its place, size and marks are replaced by [toasts in the top right](../toasts-top-right/README.md), not built yet. [audit.md](audit.md) lists all 261 messages by area, with today's words and the new ones.
 
 A pilot who finishes something sees it confirmed in the same place, in the same way, on every page.
 
