@@ -21,6 +21,17 @@ BRACKET_TO_TYPE = {
     "training": "training",
 }
 
+# The fleet role guides, seeded by learning migration 0006: what a training
+# fleet teaches.
+TRAINING_GUIDE_SLUGS = (
+    "capacitor-warfare-guide",
+    "damage-guide",
+    "electronic-warfare-guide",
+    "fleet-disruption-guide",
+    "fleet-support-guide",
+    "remote-repair-guide",
+)
+
 
 def _pc(user) -> tuple[int | None, str]:
     if not user:
@@ -49,13 +60,11 @@ def _fleet_title(fleet) -> str:
 
 
 def _training_resources() -> list[dict]:
-    try:
-        return [
-            {"title": item.title, "url": item.url}
-            for item in Learning.objects.all().order_by("order")[:4]
-        ]
-    except Exception:  # pragma: no cover - defensive
-        return []
+    return list(
+        Learning.objects.filter(slug__in=TRAINING_GUIDE_SLUGS, published=True)
+        .order_by("title")
+        .values("title", "url")
+    )
 
 
 def content_bracket_context(bracket: str) -> dict:

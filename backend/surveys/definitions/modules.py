@@ -152,15 +152,16 @@ CONTENT_BLOCK = Block(
 # ---------------------------------------------------------------------------
 # About the respondent's experience INSIDE THEIR OWN corp. Auto-scoped: the
 # corp is taken from their identity (shown in the profile card), never picked
-# from a dropdown. Answers are reported only as per-corp aggregates (the
-# corp:NAME segment) — never attributed to an individual, and never a ranking
-# of corps against each other or of named people.
+# from a dropdown. Ratings are reported as per-corp averages (the corp:NAME
+# segment), never as a ranking of corps against each other or of named people.
+# Survey managers see written answers with the author's name (get_report).
 CORP_BLOCK = Block(
     key="corp",
     title="Your corporation",
     description=(
-        "About your experience inside your own corporation. Reported only as "
-        "per-corporation aggregates — never attributed to you."
+        "About your experience inside your own corporation. Ratings are "
+        "reported as averages. Survey managers see your name with written "
+        "answers."
     ),
     questions=(
         Question(

@@ -111,3 +111,14 @@ test('a refused save keeps the answers that were posted', async () => {
     expect(html).toContain('This survey is not open for responses.')
     expect(checked_choice(html)).toBe('No')
 })
+
+test('the corporation step says that managers see names with written answers', async () => {
+    const survey = questions('open')
+    survey.member_blocks[0].key = 'corp'
+    get_survey_questions.mockResolvedValue(survey)
+
+    const html = await render()
+
+    expect(html).toContain('Ratings are reported as averages. Survey managers see your name with written answers.')
+    expect(html).not.toContain('never attributed')
+})

@@ -371,11 +371,7 @@ import StylessButton from '@components/blocks/StylessButton.astro'
                                         <Flexblock gap="var(--space-3xs)" class="[ section-header ]">
                                             <h2 class="[ section-title ]">{block.title}</h2>
                                             {block.key === 'corp' ? (
-                                                <p class="[ block-desc ]">
-                                                    {context.ceo_name ?
-                                                        t('surveys.fill.corp_aggregates_by').replace('{ceo}', context.ceo_name) :
-                                                        t('surveys.fill.corp_aggregates')}
-                                                </p>
+                                                <p class="[ block-desc ]">{t('surveys.fill.corp_privacy')}</p>
                                             ) : (
                                                 block.description && <p class="[ block-desc ]">{block.description}</p>
                                             )}
