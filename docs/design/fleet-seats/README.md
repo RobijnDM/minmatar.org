@@ -6,6 +6,8 @@ The fleet, pilots, places and all figures are made up, so don't use them to chec
 
 An FC opens a fleet's Invites tab to get the ships the fleet needs.
 
+[Fleet pilots](../fleet-pilots/README.md) (#4311, not built yet) merges this tab with Participants.
+
 It was approved in the first round. The ask began as "lacking some design quality" and misaligned parts. The second message had the real
 one: no way to fill the seats, by who is likely to come and where their ships are.
 

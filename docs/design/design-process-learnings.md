@@ -28,7 +28,8 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
    shows that number, yours must match it.
 6. **Their words:** the live page's names and the pilots' names for things, not new ones. A tab gets the shortest that is clear
    ("Fittings", not "Fitting orders"), and says what the pilot does there ("Purchase", not "Market availability"). Does any button promise that someone else will do the work? Does a word already mean
-   something else on the site, such as "main"? If you renamed anything the live page already names, put the old name back.
+   something else on the site, such as "main"? If you renamed anything the live page already names, put the old name back. Is any word
+   or place from our test data? Use a real system and a real group.
 7. **Tables:** the row holds what decides, the breakdown holds the rest, and labels in a column share one width. A column
    counts the same thing in every row (a result column can differ by kind, see "Fleets and doctrines"), and doesn't repeat
    what a map or chart beside it already shows. For each
@@ -42,8 +43,8 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
     700. The longest looks as calm as the shortest.
 11. **What it replaces:** name the live pages, and where each of their actions, filters, columns and facts goes. Simpler means
     moved, not dropped. Its background, its largest picture and anything that moves count too: say what happens to each. For a form, list every question it asks today, text fields included, and tick each one off on the board.
-12. **The page before and the next page:** draw how the pilot gets here. Open what the main button leads to, and draw it if it
-    changes. It must not repeat what the pilot
+12. **The page before and the next page:** draw how the pilot gets here. Open what the main button leads to, pop-ups too, and draw it even if
+    it stays as it is. It must not repeat what the pilot
     has just read. A list isn't finished until the thing it lists is drawn, along with how the pilot gets back to the list.
 13. **The phone, drawn for itself:** its own layout with room between elements, not the desktop squeezed. The menu and
     top bar count as part of the screen. Anything shown on hover has another place here, and nothing asks for a link.
@@ -205,6 +206,8 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
   Do this for anything only members can see, such as timers: change the times and the number of rows too.
   For agreements, invent the terms, the audience, the dates and the standings too. An invented name over the real terms still gives them away.
   For a fleet that hasn't flown yet, change the kinds of ship, how many, the day and the place. A new name alone still shows the plan.
+  Give the second set longer names and other counts than the first, and it tests the design as well: one found a phone bar that ran off the
+  screen with three buttons, and a ship's name that was cut.
   Which real servers gave us more access than needed is sensitive too: leave it out of the issue as well as the pictures.
   *Why:* the swapped screens still had a real group's name typed in a search box, and another's in the name of a structure. Later a real
   logo sat above an invented name, which a search for text can't find.
@@ -670,9 +673,21 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
 - **Picking several is in plain view.** When people act on many rows at once, every row has its checkbox and ticking one opens the
   bottom bar with the count and the actions. Dim an action that fits nobody ticked. The confirm names who changes and counts who won't.
   *Why:* a calmer list hid picking behind a "Pick pilots" link, and the checkboxes and the bar had to be asked for.
+- **All of a table's actions sit in one bar, and all of its filters sit together.** With nothing ticked the bar has the page's main button
+  and what can be done to everyone. With rows ticked it has what can be done to those.
+  *Why:* filters and buttons in four places looked alike, and none read as the main action. Moving only some of them wasn't enough.
+- **Split a list by what the person does next, and leave the answer out of the rows.** Who is in, who we wait for and who to ask are lists of
+  their own. Who is out is dimmed, behind "Show all". A column that says the same on every row of a list goes.
+  *Why:* answers were drawn as words, then as green and red, then as a column with a filter. What was wanted was no column.
+- **Two tabs about the same people are one tab.** Before you redraw a tab, look at the others on the page for one that answers the same
+  question, and compare their counts.
+  *Why:* who is coming was on two tabs, and only one was going to be redrawn. Their numbers didn't agree.
 - **An opened row is laid out on the row above it.** A strip of the short facts, then two or three headed columns that start on the row's
   own column edges, then the actions at the foot. On a phone the columns fold, with one open.
   *Why:* the same facts as one loose block "need to be more structured", and then took another round to line up.
+- **An opened row stops showing what it opened.** When the lines under it list the same things in more detail, empty those columns while
+  it is open.
+  *Why:* the icons stayed in the row above the same icons in a list, "almost like shuffled vertically".
 - **An action in a row looks like a button.** Give it a fill or a border. Coloured text at the end of a row reads as a label.
 - **A card's action goes at its foot, after what it acts on.** The button names the action ("Offer minerals"), and side by side
   cards keep their buttons on one line.
@@ -949,6 +964,8 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
 - **Colour the number that ranks a list.** In a table of profits, colour the profit by how good it is, so the best and
   worst stand out without reading. Colour only that number and its margin, and put the cut-offs in the `?` modal. The
   build planner uses orange for a thin margin, which is an exception to the orange rule above.
+  A chance gets a bar and a word, High, Medium or Low, both in the color. Draw enough rows to show all three.
+  *Why:* "8 in 10" on every row had to be read one by one. The words alone still weren't easy to scan.
 - **Colours that tell kinds apart have to look different at a glance.** Check them side by side, as thin as they are drawn, with a colour
   blindness checker. Two pale tints of the site's colours aren't enough.
   *Why:* pale blue, pale gold and grey ran together in a 12px bar.
@@ -972,7 +989,8 @@ passes. A board that had "passed" still went back for lines 3, 4 and 5.
   and what makes it unnecessary. One to the group while nobody has the job, one to the person who has it.
   *Why:* the post was approved with "we probably need some reminders up to the fleet time".
 - **A decline names a reason and a date.** The pilot sees why, the chief's message, and the date they can apply
-  again. The Apply button shows the same date until it passes.
+  again. The Apply button shows the same date until it passes. Taking someone off a fleet is softer: thank them, and say what to look
+  out for next.
 
 - **A post for a group goes to the channel that group already set.** Use its own settings for the channel and the role, and check
   that they are filled in. If they are empty, say so in the issue, because nobody would see the post.
