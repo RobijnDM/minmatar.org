@@ -142,6 +142,8 @@ def validate_doctrine_values(
         payload["capital_order"] = clean_capital_order(
             body.capital_order, composition
         )
+    if body.must_have is not None:
+        payload["must_have"] = body.must_have
     if body.navy_variant is not None:
         payload["navy_variant"] = body.navy_variant
     payload.update(clean_navy_ships(body))

@@ -22,6 +22,8 @@ class DoctrineAdminBody(BaseModel):
     composition: DoctrineCompositionRequest = DoctrineCompositionRequest()
     fleet_roles: FleetRoleChoices = None
     capital_order: CapitalOrderChoices = None
+    # Every pilot should have a ship for it. None keeps it as it is.
+    must_have: bool | None = None
     navy_variant: bool | None = None
     default_variants: DefaultVariantChoices = None
     # Its Navy ships, when it has a Navy variant; composition is Open's then.

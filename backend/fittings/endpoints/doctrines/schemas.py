@@ -57,6 +57,8 @@ class DoctrineResponse(BaseModel):
     capitals_fittings: List[PlacedFittingResponse]
     sig_ids: List[int]
     location_ids: List[int]
+    # We fly it a lot, so every pilot should have a ship for it.
+    must_have: bool = False
     # Whether it has a Navy and an Open variant. Off for most doctrines.
     navy_variant: bool = False
     # The variant its page opens on: the home staging's default, else its

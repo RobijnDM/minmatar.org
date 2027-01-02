@@ -24720,6 +24720,17 @@
             ],
             "title": "Fleet Roles"
           },
+          "must_have": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Must Have"
+          },
           "name": {
             "maxLength": 120,
             "title": "Name",
@@ -24884,6 +24895,17 @@
               }
             ],
             "title": "Fleet Roles"
+          },
+          "must_have": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Must Have"
           },
           "name": {
             "maxLength": 255,
@@ -25219,6 +25241,17 @@
             ],
             "title": "Fleet Roles"
           },
+          "must_have": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Must Have"
+          },
           "name": {
             "maxLength": 120,
             "title": "Name",
@@ -25407,6 +25440,11 @@
             },
             "title": "Location Ids",
             "type": "array"
+          },
+          "must_have": {
+            "default": false,
+            "title": "Must Have",
+            "type": "boolean"
           },
           "name": {
             "title": "Name",

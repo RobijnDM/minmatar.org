@@ -17,7 +17,7 @@ from fittings.helpers.change_request_api import (
     fitting_diffs,
     default_variants_text,
     composition_label,
-    navy_variant_text,
+    switch_text,
     placement_choices_text,
 )
 from fittings.helpers.doctrine_changes import (
@@ -68,6 +68,7 @@ RESTORED_FIELDS = {
         "composition",
         "fleet_roles",
         "capital_order",
+        "must_have",
         "navy_variant",
         "default_variants",
         "navy_composition",
@@ -84,6 +85,7 @@ LABELS = {
     "substitutions": "module swaps",
     "skill_overrides": "skill corrections",
     "location_ids": "staging locations",
+    "must_have": "Must have",
     "navy_variant": "Navy variant",
     "default_variants": "default variant",
     **{field: label for field, (label, _) in PLACEMENT_CHOICES.items()},
@@ -147,8 +149,9 @@ def doctrine_payload_from_revision(
                 for row in old[field]
                 if row["fitting_id"] in live
             }
-    if "navy_variant" in old:
-        payload["navy_variant"] = old["navy_variant"]
+    for field in ("must_have", "navy_variant"):
+        if field in old:
+            payload[field] = old[field]
     if "default_variants" in old:
         payload["default_variants"] = {
             location_id: variant
@@ -220,8 +223,8 @@ def _text(field: str, value, names: _Names) -> str:
         return names.types.get(value, str(value))
     if field == "location_ids":
         return "\n".join(names.locations.get(i, str(i)) for i in value)
-    if field == "navy_variant":
-        return navy_variant_text(value)
+    if field in ("must_have", "navy_variant"):
+        return switch_text(value)
     if field == "default_variants":
         return default_variants_text(value, names.locations)
     if field == "skill_overrides":

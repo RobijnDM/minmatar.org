@@ -374,6 +374,11 @@ export const doctrine_places_signed_out: DoctrinePlace[] = doctrine_places_deplo
     items: place.items.map(({ doctrine }) => ({ doctrine, ready: null })),
 }))
 
+/** One every pilot must have, among others. */
+export const doctrine_places_must_have: DoctrinePlace[] = [
+    { kind: 'home', name: 'Amamake', items: [...listed(true, { ...doctrine_hurricane_strategic, must_have: true }), ...listed(false, doctrine_rifter_nonstrategic, { ...doctrine_long_name, must_have: true })] },
+]
+
 /** Nothing deployed. */
 export const doctrine_places_home: DoctrinePlace[] = [
     { kind: 'home', name: 'Amamake', items: listed(null, doctrine_hurricane_strategic, doctrine_rifter_nonstrategic) },

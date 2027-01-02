@@ -204,6 +204,8 @@ const editor_state = {
     description0: doctrine?.description ?? '',
     type0: doctrine?.type ?? '',
     retired0: doctrine?.retired ?? false,
+    must_have0: doctrine?.must_have ?? false,
+    must_have: doctrine?.must_have ?? false,
     navy_variant0: doctrine?.navy_variant ?? false,
     navy_variant: doctrine?.navy_variant ?? false,
     variants0: default_variants,
@@ -311,6 +313,7 @@ const editor_methods = `
         if (this.name.trim() !== this.name0) count += 1
         if (this.description !== this.description0) count += 1
         if (this.type !== this.type0) count += 1
+        if (this.must_have !== this.must_have0) count += 1
         if (this.navy_variant !== this.navy_variant0) count += 1
         // Newly on, each staging's default is part of the change.
         if (this.navy_variant)
@@ -328,6 +331,7 @@ const editor_methods = `
         this.name = this.name0
         this.description = this.description0
         this.type = this.type0
+        this.must_have = this.must_have0
         this.navy_variant = this.navy_variant0
         this.variants = { ...this.variants0 }
         this.retired = this.retired0
@@ -459,6 +463,7 @@ import StylessButton from '@components/blocks/StylessButton.astro'
             <form id="doctrine-form" x-data={x_data} x-on:submit.prevent>
                 <Flexblock gap="var(--space-m)">
                     <input type="hidden" name="page_roles" value="true" />
+                    <input type="hidden" name="must_have" x-bind:value="must_have ? 'true' : 'false'" />
                     <input type="hidden" name="navy_variant" x-bind:value="navy_variant ? 'true' : 'false'" />
                     <input type="hidden" name="navy_ships" x-bind:value="navy_variant && navy_started ? 'true' : 'false'" />
                     {/* Both variants' ships go along, whichever is on screen. */}
@@ -497,6 +502,12 @@ import StylessButton from '@components/blocks/StylessButton.astro'
                                 </Select>
                                 <small class="[ doctrine-muted ]" x-show="type !== type0" x-cloak>{t('doctrine_changes.category_hint')}</small>
                             </Flexblock>
+                            <Switch x-model="must_have">
+                                <Flexblock gap="0">
+                                    <span>{t('doctrine.must_have')}</span>
+                                    <small class="[ doctrine-muted ]">{t('doctrine_changes.must_have_hint')}</small>
+                                </Flexblock>
+                            </Switch>
                             <Switch x-model="navy_variant" aria-controls="doctrine-variants">{t('doctrine_changes.navy_variant')}</Switch>
                             {stagings.length > 0 &&
                                 <div id="doctrine-variants" class="[ doctrine-variants ]" x-show="navy_variant" x-cloak>

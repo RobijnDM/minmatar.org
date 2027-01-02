@@ -59,6 +59,10 @@ export const form_fleet_roles = (form:FormData, prefix = ''):Record<string, Flee
         .map(([key, value]) => [key.slice(field.length), value as FleetRoleSlug]))
 }
 
+/** The "Must have" switch from a doctrine form. Nothing when the form has none (an older page): that keeps it. */
+export const form_must_have = (form:FormData):{ must_have?:boolean } =>
+    form.has('must_have') ? { must_have: ['true', 'on'].includes(String(form.get('must_have'))) } : {}
+
 export interface CompositionChange {
     fitting_id: number
     kind:       'added' | 'moved' | 'removed'

@@ -182,6 +182,8 @@ def doctrine_state_changed(doctrine: EveDoctrine, payload: dict) -> bool:
         and capital_order != capital_order_for_doctrine(doctrine)
     ):
         return True
+    if payload.get("must_have") not in (None, doctrine.must_have):
+        return True
     if payload.get("navy_variant") not in (None, doctrine.navy_variant):
         return True
     if _payload_navy(doctrine, payload) != (
@@ -346,6 +348,8 @@ def apply_doctrine_payload(doctrine: EveDoctrine, payload: dict):
     doctrine.name = payload["name"]
     doctrine.type = payload["type"]
     doctrine.description = payload["description"]
+    if payload.get("must_have") is not None:
+        doctrine.must_have = payload["must_have"]
     if payload.get("navy_variant") is not None:
         doctrine.navy_variant = payload["navy_variant"]
     default_variants = _payload_default_variants(payload)

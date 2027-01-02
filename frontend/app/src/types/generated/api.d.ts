@@ -28279,6 +28279,8 @@ export interface components {
             fleet_roles?: {
                 [key: string]: components["schemas"]["FleetRole"];
             } | null;
+            /** Must Have */
+            must_have?: boolean | null;
             /** Name */
             name: string;
             navy_composition?: components["schemas"]["DoctrineCompositionRequest"] | null;
@@ -28328,6 +28330,8 @@ export interface components {
             fleet_roles?: {
                 [key: string]: components["schemas"]["FleetRole"];
             } | null;
+            /** Must Have */
+            must_have?: boolean | null;
             /** Name */
             name: string;
             navy_composition?: components["schemas"]["DoctrineCompositionRequest"] | null;
@@ -28476,6 +28480,8 @@ export interface components {
             fleet_roles?: {
                 [key: string]: components["schemas"]["FleetRole"];
             } | null;
+            /** Must Have */
+            must_have?: boolean | null;
             /** Name */
             name: string;
             navy_composition?: components["schemas"]["DoctrineCompositionRequest"] | null;
@@ -28540,6 +28546,11 @@ export interface components {
             id: number;
             /** Location Ids */
             location_ids: number[];
+            /**
+             * Must Have
+             * @default false
+             */
+            must_have?: boolean;
             /** Name */
             name: string;
             /**

@@ -114,6 +114,8 @@ class DoctrineChangeRequestBody(BaseModel):
     composition: DoctrineCompositionRequest
     fleet_roles: FleetRoleChoices = None
     capital_order: CapitalOrderChoices = None
+    # Every pilot should have a ship for it. None keeps it as it is.
+    must_have: bool | None = None
     # Whether it has a Navy and an Open variant. None keeps it as it is.
     navy_variant: bool | None = None
     default_variants: DefaultVariantChoices = None

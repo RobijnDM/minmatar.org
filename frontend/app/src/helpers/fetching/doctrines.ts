@@ -47,6 +47,7 @@ const doctrine_option = (doctrine: Doctrine): DoctrineType => ({
     alts_fittings: [],
     capitals_fittings: [],
     location_ids: doctrine.location_ids ?? [],
+    must_have: doctrine.must_have ?? false,
     ...variant_fields(doctrine),
 })
 
@@ -80,7 +81,8 @@ export async function fetch_doctrines(token?: ApiToken) {
             utility_fittings: await placed_items(doctrine.utility_fittings),
             alts_fittings: await placed_items(doctrine.alts_fittings),
             capitals_fittings: await placed_items(doctrine.capitals_fittings),
-            location_ids: doctrine.location_ids ?? []
+            location_ids: doctrine.location_ids ?? [],
+            must_have: doctrine.must_have ?? false,
         } as DoctrineType
     }))
 }
@@ -104,6 +106,7 @@ export async function fetch_doctrine_by_id(id:number) {
         alts_fittings: await placed_items(doctrine.alts_fittings),
         capitals_fittings: await placed_items(doctrine.capitals_fittings),
         location_ids: doctrine.location_ids ?? [],
+        must_have: doctrine.must_have ?? false,
         ...variant_fields(doctrine),
         retired: doctrine.retired ?? false,
     } as DoctrineType

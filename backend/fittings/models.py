@@ -874,6 +874,8 @@ class EveDoctrine(MinmatarSoftDeleteModel):  # pragma: allowlist secret
     updated_at = models.DateTimeField(auto_now=True)
     description = models.TextField()
     locations = models.ManyToManyField(EveLocation, blank=True)
+    # We fly it a lot: every pilot should have a ship for it. Set by a person.
+    must_have = models.BooleanField(default=False, db_default=False)
     # Off: one line-up, and nothing says Navy or Open. docs/fittings.md.
     navy_variant = models.BooleanField(default=False, db_default=False)
     # The variant a fleet starts on, by location: ``{"1022167642188": "navy"}``.

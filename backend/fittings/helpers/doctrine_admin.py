@@ -35,6 +35,7 @@ def admin_create_doctrine(user, body) -> EveDoctrine:
         name=payload["name"],
         type=payload["type"],
         description=payload["description"],
+        must_have=payload.get("must_have", False),
         navy_variant=payload.get("navy_variant", False),
     )
     place_fittings(doctrine, wanted)

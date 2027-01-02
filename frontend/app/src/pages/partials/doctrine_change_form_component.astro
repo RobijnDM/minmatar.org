@@ -20,6 +20,7 @@ import {
     composition_changes,
     DOCTRINE_ROLES,
     form_composition,
+    form_must_have,
     form_fleet_roles,
     is_capital_order,
     type CompositionChange,
@@ -147,6 +148,7 @@ if (Astro.request.method === 'POST') {
             description: String(form.get('description') ?? ''),
             // Absent (an older page) keeps the doctrine's current state.
             ...(form.has('retired') ? { retired: form.get('retired') === 'true' } : {}),
+            ...form_must_have(form),
             ...variant_choices(form),
             ...navy_ships(form),
             composition,
@@ -164,6 +166,7 @@ if (Astro.request.method === 'POST') {
                 type: body.type,
                 description: body.description,
                 composition,
+                ...form_must_have(form),
                 ...variant_choices(form),
                 ...navy_ships(form),
                 ...('fleet_roles' in body ? { fleet_roles: body.fleet_roles, capital_order: body.capital_order } : {}),
@@ -188,6 +191,13 @@ if (Astro.request.method === 'POST') {
             rows.push({ ship_id: null, name: t('doctrine_changes.description'), what: t('doctrine_changes.edited'), kind: 'detail' })
         if (body.type !== live.type)
             rows.push({ ship_id: null, name: t('doctrine_changes.category'), what: TYPE_LABELS[body.type] ?? body.type, kind: 'detail' })
+        if (body.must_have !== undefined && body.must_have !== live.must_have)
+            rows.push({
+                ship_id: null,
+                name: t('doctrine.must_have'),
+                what: t(body.must_have ? 'doctrine_changes.must_have_on' : 'doctrine_changes.must_have_off'),
+                kind: 'detail',
+            })
         if (body.navy_variant !== undefined && body.navy_variant !== live.navy_variant)
             rows.push({
                 ship_id: null,

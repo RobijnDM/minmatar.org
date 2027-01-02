@@ -194,6 +194,7 @@ def doctrine_payload_from_instance(doctrine: EveDoctrine) -> dict:
         "fleet_roles": fleet_roles_for_doctrine(doctrine),
         "capital_order": capital_order_for_doctrine(doctrine),
         "location_ids": location_ids_for_doctrine(doctrine),
+        "must_have": doctrine.must_have,
         "navy_variant": doctrine.navy_variant,
         "default_variants": default_variants_for_doctrine(doctrine),
         "navy_composition": navy_composition_for_doctrine(doctrine),

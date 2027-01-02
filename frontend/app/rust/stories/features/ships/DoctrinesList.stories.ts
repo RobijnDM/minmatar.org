@@ -1,7 +1,7 @@
 import { expect, within } from 'storybook/test'
 import DoctrinesList from '@components/blocks/DoctrinesList.astro'
 import type { PlayArgs } from './_helpers'
-import { doctrine_places_deployed, doctrine_places_home, doctrine_places_signed_out } from '../../../fixtures/features/ships'
+import { doctrine_places_deployed, doctrine_places_home, doctrine_places_must_have, doctrine_places_signed_out } from '../../../fixtures/features/ships'
 
 const [deployed, home] = doctrine_places_deployed
 const odd = home.items.slice(0, 3)
@@ -12,7 +12,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'One tab of `/ships/doctrines/`: the doctrines flown from one place, all the same size. The page draws the tabs. The scenarios show the home staging and the deployment as a signed-in pilot sees them, the list signed out, an odd number of doctrines on a phone (the last takes the full width) and no doctrines.',
+                component: 'One tab of `/ships/doctrines/`: the doctrines flown from one place, all the same size. The page draws the tabs. The scenarios show the home staging and the deployment as a signed-in pilot sees them, the list signed out, doctrines every pilot must have (red outline and tag), an odd number of doctrines on a phone (the last takes the full width) and no doctrines.',
             },
         },
     },
@@ -45,6 +45,26 @@ export const SignedOut = {
     args: { items: doctrine_places_signed_out[1].items },
     play: async ({ canvasElement }: PlayArgs) => {
         await expect(within(canvasElement).queryByText(/ready/i)).toBeNull()
+    },
+}
+
+export const MustHave = {
+    args: { items: doctrine_places_must_have[0].items },
+    play: async ({ canvasElement }: PlayArgs) => {
+        const canvas = within(canvasElement)
+        await expect(canvas.getAllByRole('link', { name: /Must have/ })).toHaveLength(2)
+        await expect(canvas.getByRole('link', { name: /Rifter Frigate Roam/ })).not.toHaveAccessibleName(/Must have/)
+    },
+}
+
+export const PhoneMustHave = {
+    args: MustHave.args,
+    globals: { viewport: { value: 'mobile1' } },
+    play: async ({ canvasElement }: PlayArgs) => {
+        const tagged = tiles(canvasElement).filter((tile) => tile.querySelector('.doctrine-tile__must-have'))
+        await expect(tagged).toHaveLength(2)
+        for (const tile of tagged)
+            await expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth)
     },
 }
 

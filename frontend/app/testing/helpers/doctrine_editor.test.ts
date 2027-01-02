@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import openapi from '@dtypes/generated/openapi.json'
 import { ui } from '@i18n/ui'
-import { composition_changes, FITTING_TAG_GROUPS, hull_filters_for, type DoctrineComposition } from '@helpers/doctrine_editor'
+import { composition_changes, FITTING_TAG_GROUPS, form_must_have, hull_filters_for, type DoctrineComposition } from '@helpers/doctrine_editor'
 
 const comp = (parts:Partial<DoctrineComposition>):DoctrineComposition => ({
     primary: [], secondary: [], support: [], utility: [], alts: [], capitals: [], ...parts,
@@ -39,6 +39,20 @@ describe('hull_filters_for', () => {
         expect(hull_filters_for('Force Recon Ship', is_capital)).toEqual(['recon'])
         expect(hull_filters_for('Battleship', is_capital)).toEqual([])
         expect(hull_filters_for(null, is_capital)).toEqual([])
+    })
+})
+
+describe('form_must_have', () => {
+    const form = (value?:string) => {
+        const data = new FormData()
+        if (value !== undefined) data.set('must_have', value)
+        return data
+    }
+
+    it('reads the switch, and says nothing for a form without it', () => {
+        expect(form_must_have(form('true'))).toEqual({ must_have: true })
+        expect(form_must_have(form('false'))).toEqual({ must_have: false })
+        expect(form_must_have(form())).toEqual({})
     })
 })
 

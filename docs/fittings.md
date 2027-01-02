@@ -47,6 +47,13 @@ is ready for are marked. A fleet's ships are faded when they aren't the viewer's
 and for academy pilots the ships none of their characters can fly yet. A ship nobody has been rated for stays open
 (`viewer_fit` in the fleet's composition, from `backend/fleets/helpers/viewer_fit.py`).
 
+## Must have
+
+A doctrine we fly a lot, so every pilot should have a ship for it (`EveDoctrine.must_have`, off until an editor turns it on;
+[design](design/must-have-doctrines/README.md)). Its card on `/ships/doctrines/` gets a red outline and a "Must have" tag, and its own page the
+tag after the title. It doesn't change the order of the cards or who counts as ready. A person sets it on Edit doctrine or Propose
+doctrine; it is reviewed, kept in the history and restored like the doctrine's name. Assistants can't propose it.
+
 ## Navy and Open
 
 The same doctrine needs different ships behind a navy gate than on open grid. A doctrine can have a **Navy variant**

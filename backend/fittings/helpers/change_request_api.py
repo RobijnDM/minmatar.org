@@ -164,7 +164,7 @@ def _placement_choices_diff(
     )
 
 
-def navy_variant_text(on: bool | None) -> str:
+def switch_text(on: bool | None) -> str:
     return "On" if on else "Off"
 
 
@@ -285,6 +285,24 @@ def _navy_ships_diffs(doctrine: EveDoctrine, payload: dict) -> list[dict]:
     ) + ([row] if row else [])
 
 
+def _switch_diffs(doctrine: EveDoctrine, payload: dict) -> list[dict]:
+    """The on/off switches the payload turns."""
+    rows = [
+        field_diff(
+            field,
+            label,
+            switch_text(getattr(doctrine, field)),
+            switch_text(payload[field]),
+        )
+        for field, label in (
+            ("must_have", "Must have"),
+            ("navy_variant", "Navy variant"),
+        )
+        if payload.get(field) is not None
+    ]
+    return [row for row in rows if row]
+
+
 def doctrine_diffs(
     doctrine: EveDoctrine, payload: dict, viewer=None
 ) -> list[dict]:
@@ -321,15 +339,7 @@ def doctrine_diffs(
         row = _placement_choices_diff(field, current(doctrine), payload[field])
         if row:
             diffs.append(row)
-    if payload.get("navy_variant") is not None:
-        row = field_diff(
-            "navy_variant",
-            "Navy variant",
-            navy_variant_text(doctrine.navy_variant),
-            navy_variant_text(payload["navy_variant"]),
-        )
-        if row:
-            diffs.append(row)
+    diffs.extend(_switch_diffs(doctrine, payload))
     if payload.get("default_variants") is not None:
         row = _default_variants_diff(doctrine, payload["default_variants"])
         if row:

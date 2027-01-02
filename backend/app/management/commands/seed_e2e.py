@@ -1061,7 +1061,10 @@ def seed_market_restock(pilot: User):
                 )
 
     doctrine = EveDoctrine.objects.create(
-        name="Tackle Slashers", type="non_strategic", description=""
+        name="Tackle Slashers",
+        type="non_strategic",
+        description="",
+        must_have=True,
     )
     EveDoctrineFitting.objects.create(
         doctrine=doctrine, fitting=fits["Tackle Slasher"], role="primary"

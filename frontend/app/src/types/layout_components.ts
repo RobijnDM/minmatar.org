@@ -568,6 +568,8 @@ export interface DoctrineType {
     alts_fittings?:         FittingItem[];
     capitals_fittings:      FittingItem[];
     location_ids:           number[];
+    /** We fly it a lot: every pilot should have a ship for it. */
+    must_have?:             boolean;
     /** Navy and Open (@helpers/doctrine_variants). */
     navy_variant?:          boolean;
     default_variant?:       DoctrineVariant | null;

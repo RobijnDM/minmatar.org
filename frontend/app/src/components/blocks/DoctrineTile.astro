@@ -1,10 +1,10 @@
 ---
 /**
  * A doctrine on the list: its key ship (`doctrine_cover`) with its name on it, the type icon, and
- * Ready or Not ready for a signed-in pilot.
+ * Ready or Not ready for a signed-in pilot. One every pilot must have gets a red outline and tag.
  */
 import { i18n } from '@helpers/i18n'
-const { translatePath } = i18n(Astro.url)
+const { t, translatePath } = i18n(Astro.url)
 
 import type { DoctrineListItem } from '@helpers/doctrine_board'
 import { doctrine_cover } from '@helpers/doctrine_cover'
@@ -21,9 +21,10 @@ const picture = get_type_render((doctrine_cover(doctrine) ?? doctrine_fittings(d
 
 import DoctrineState from '@components/blocks/DoctrineState.astro'
 import DoctrineTypeIcon from '@components/blocks/DoctrineTypeIcon.astro'
+import Tag from '@components/blocks/Tag.astro'
 ---
 
-<li class="[ doctrine-tile ]">
+<li class:list={['[ doctrine-tile ]', { 'doctrine-tile--must-have': doctrine.must_have }]}>
     <a href={translatePath(doctrine_path(doctrine.id, doctrine.name))}>
         <img
             src={picture}
@@ -34,10 +35,12 @@ import DoctrineTypeIcon from '@components/blocks/DoctrineTypeIcon.astro'
         />
         <span class="[ doctrine-tile__text ]">
             <h2>{doctrine.name}</h2>
+            {doctrine.must_have && <span class="[ visually-hidden ]">{t('doctrine.must_have')}</span>}
             {ready !== null && <DoctrineState ready={ready} />}
         </span>
     </a>
     <div class="[ doctrine-tile__type ]"><DoctrineTypeIcon type={doctrine.type} /></div>
+    {doctrine.must_have && <Tag class="[ doctrine-tile__must-have ]" text={t('doctrine.must_have')} aria-hidden="true" />}
 </li>
 
 <style lang="scss">
@@ -94,6 +97,24 @@ import DoctrineTypeIcon from '@components/blocks/DoctrineTypeIcon.astro'
             width: var(--doctrine-tile-icon, var(--space-l));
             height: var(--doctrine-tile-icon, var(--space-l));
         }
+    }
+
+    // Over the picture, so the outline takes no room and the cards stay the same size.
+    .doctrine-tile--must-have::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--fleet-red);
+        pointer-events: none;
+    }
+
+    .doctrine-tile :global(.doctrine-tile__must-have) {
+        position: absolute;
+        top: 0;
+        right: 0;
+        font-weight: 600;
+        line-height: 1.4;
+        pointer-events: none;
     }
 
     @media (max-width: 48rem) {

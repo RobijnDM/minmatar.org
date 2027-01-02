@@ -901,6 +901,8 @@ export interface Doctrine {
     capitals_fittings?: PlacedFitting[];
     sig_ids:            number[];
     location_ids:       number[];
+    /** We fly it a lot: every pilot should have a ship for it. */
+    must_have?:         boolean;
     /** Whether it has a Navy and an Open variant, and where each is the default (@helpers/doctrine_variants). */
     navy_variant?:      boolean;
     default_variant?:   ApiResponse<'DoctrineResponse'>['default_variant'];

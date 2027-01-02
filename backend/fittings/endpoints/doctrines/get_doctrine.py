@@ -156,6 +156,7 @@ def _doctrine_response(
         description=doctrine.description,
         **{f"{role}_fittings": rows for role, rows in fittings.items()},
         sig_ids=[],
+        must_have=doctrine.must_have,
         location_ids=[location.location_id for location in locations],
         **_variant_fields(doctrine, locations),
         retired=doctrine.retired,

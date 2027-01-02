@@ -46,6 +46,7 @@ import PageLayout from '@components/page/PageLayout.astro';
 import DoctrineDetails from '@components/blocks/DoctrineDetails.astro';
 import DoctrineSwitcher from '@components/blocks/DoctrineSwitcher.astro';
 import ErrorRefetch from '@components/blocks/ErrorRefetch.astro';
+import Tag from '@components/blocks/Tag.astro';
 
 const page_title = t('doctrine');
 const share = doctrine ? doctrine_share(doctrine, t) : null
@@ -71,6 +72,7 @@ const share = doctrine ? doctrine_share(doctrine, t) : null
         }}
         breadcrumb_page_title={doctrine?.name ?? page_title}
     >
+        {doctrine?.must_have && <Tag slot="help" text={t('doctrine.must_have')} />}
         {page && doctrine ?
             <>
                 {doctrine.description && <p class="[ doctrine-lead ]">{doctrine.description}</p>}

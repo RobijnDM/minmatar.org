@@ -77,8 +77,10 @@ def _doctrine_payload(
         proposed["capital_order"] = clean_capital_order(
             body.capital_order, composition
         )
-    # Only a change of it: the form always says how the switch stands, and it
-    # may be turned while this waits.
+    # Only a change of them: the form always says how the switches stand, and
+    # they may be turned while this waits.
+    if body.must_have not in (None, doctrine.must_have):
+        proposed["must_have"] = body.must_have
     if body.navy_variant not in (None, doctrine.navy_variant):
         proposed["navy_variant"] = body.navy_variant
     proposed.update(clean_navy_ships(body))

@@ -11,7 +11,7 @@ from eveuniverse.models import EveType
 from fittings.helpers.change_request_api import (
     default_variants_text,
     navy_ships_after,
-    navy_variant_text,
+    switch_text,
 )
 from fittings.models import (
     DOCTRINE_TYPE_CAPITAL,
@@ -427,12 +427,20 @@ def format_doctrine_change_request_html(change_request) -> str:
                 "Retired" if payload["retired"] else "Active",
             )
         )
+    if payload.get("must_have") is not None:
+        rows.append(
+            (
+                "Must have",
+                switch_text(doctrine.must_have),
+                switch_text(payload["must_have"]),
+            )
+        )
     if payload.get("navy_variant") is not None:
         rows.append(
             (
                 "Navy variant",
-                navy_variant_text(doctrine.navy_variant),
-                navy_variant_text(payload["navy_variant"]),
+                switch_text(doctrine.navy_variant),
+                switch_text(payload["navy_variant"]),
             )
         )
     if payload.get("default_variants") is not None:

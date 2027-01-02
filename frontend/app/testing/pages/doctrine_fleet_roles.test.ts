@@ -70,7 +70,7 @@ const ACADEMY = { id: 15, name: '[FL33T] Exequror', ship_id: 634, doctrine_role:
 const DOCTRINE = {
     id: 5, name: 'Rifters', type: 'non_strategic', description: 'Go fast.', created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z',
     primary_fittings: [FIT], secondary_fittings: [ACADEMY], support_fittings: [LOGI], utility_fittings: [], alts_fittings: [], capitals_fittings: [NAVY_DREAD, DREAD],
-    sig_ids: [], location_ids: [], retired: false, navy_variant: false,
+    sig_ids: [], location_ids: [], retired: false, must_have: false, navy_variant: false,
 }
 const OTHER = { ...DOCTRINE, id: 6, name: 'Napocs', type: 'strategic', location_ids: [1234567] }
 const BOARD = { places: [
@@ -271,6 +271,51 @@ describe('the doctrine list', () => {
         const { document } = await page(DoctrineList, '/ships/doctrines/')
         expect(document.querySelector(TABS)).toBeNull()
         expect(text(document, '.doctrine-tile h2')).toEqual(['Rifters', 'Napocs'])
+    })
+})
+
+describe('a doctrine every pilot must have', () => {
+    const MUST_HAVE = { ...DOCTRINE, must_have: true }
+    const FORM = { name: 'Rifters', type: 'non_strategic', description: 'Go fast.', primary: '11', secondary: '15', support: '12', capitals: ['13', '14'] }
+    const path = (intent: string) => `doctrine_change_form_component/?doctrine_id=5&intent=${intent}`
+
+    test('is marked on its card, signed out too, and the others are not', async () => {
+        api.all.mockResolvedValue([MUST_HAVE, { ...OTHER, location_ids: [] }])
+        api.board.mockResolvedValue({ places: [{ kind: 'home', name: 'Amamake', doctrines: [{ doctrine_id: 5, ready: null }, { doctrine_id: 6, ready: null }] }] })
+        const { document } = await page(DoctrineList, '/ships/doctrines/', { signed_in: false })
+        expect(text(document, '.doctrine-tile')).toHaveLength(2)
+        expect(text(document, '.doctrine-tile--must-have h2')).toEqual(['Rifters'])
+        expect(text(document, '.doctrine-tile__must-have')).toEqual(['Must have'])
+        expect(document.querySelector('.doctrine-tile--must-have a')?.textContent).toContain('Must have')
+    })
+
+    test('is marked after the title of its own page', async () => {
+        const params = { doctrine_id: '5-rifters' }
+        expect(text((await page(DoctrinePage, '/ships/doctrines/5-rifters/', { params })).document, '.page-title__marks .tag')).toEqual([])
+        api.doctrine.mockResolvedValue(MUST_HAVE)
+        expect(text((await page(DoctrinePage, '/ships/doctrines/5-rifters/', { params })).document, '.page-title__marks .tag')).toEqual(['Must have'])
+    })
+
+    test('the switch is listed in the review only when it changes, and is sent', async () => {
+        const { document } = new Window()
+        const rows = async (must_have: string) => {
+            document.body.innerHTML = (await render(ChangeForm, path('review'), { form: { ...FORM, must_have } })).html
+            return text(document, '.doctrine-review__row')
+        }
+        expect(await rows('true')).toEqual(['Must have On'])
+        expect(await rows('false')).toEqual([])
+        api.doctrine.mockResolvedValue(MUST_HAVE)
+        expect(await rows('false')).toEqual(['Must have Off'])
+        await render(ChangeForm, path('submit'), { form: { ...FORM, must_have: 'true' } })
+        expect(api.submit).toHaveBeenLastCalledWith(AUTH_TOKEN, 5, expect.objectContaining({ must_have: true, preview: false }))
+    })
+
+    test("an admin's direct save carries it, and an older page leaves it alone", async () => {
+        api.admin.value = true
+        await render(ChangeForm, path('apply_now'), { form: { ...FORM, must_have: 'true' } })
+        expect(api.update).toHaveBeenLastCalledWith(AUTH_TOKEN, 5, expect.objectContaining({ must_have: true }))
+        await render(ChangeForm, path('apply_now'), { form: FORM })
+        expect(api.update.mock.lastCall?.[2]).not.toHaveProperty('must_have')
     })
 })
 

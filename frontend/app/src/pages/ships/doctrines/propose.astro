@@ -111,6 +111,12 @@ const page_title = t('doctrine_changes.propose_doctrine_title')
                             <label for="description">{t('doctrine_changes.description')}</label>
                             <Textarea id="description" name="description" rows="4" maxlength="5000" />
                         </Flexblock>
+                        <Switch name="must_have" value="true">
+                            <Flexblock gap="0">
+                                <span>{t('doctrine.must_have')}</span>
+                                <small>{t('doctrine_changes.must_have_hint')}</small>
+                            </Flexblock>
+                        </Switch>
                         {/* A new doctrine is at no staging yet: its defaults are picked on Edit doctrine once it is. */}
                         <Switch name="navy_variant" value="true" x-model="navy_variant">{t('doctrine_changes.navy_variant')}</Switch>
                         <input type="hidden" name="navy_ships" x-bind:value="navy_started ? 'true' : 'false'" />
