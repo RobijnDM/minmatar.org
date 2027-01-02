@@ -25,6 +25,16 @@ After appending, **fold any new durable rule into [SKILL.md](SKILL.md)**
 (Known failure classes or the workflow). If the rule already lives there,
 do not duplicate it — one clarifying clause at most.
 
+## 2027-01-02 — Hourly triage: fill a seeding order's amounts by days or ISK
+
+**Category:** pulse.technology (one new ticket; tickets already answered or handled by a person skipped)
+**Verdict:** feature request (issue)
+**Discord:** one reply with what the dialog does today, the issue link and the auto-close line
+**PR:** skill only
+**Symptom vs cause:** A market seeder wanted one setting to fill every picked item's amount, by days of sales or by ISK per item. Not a bug: each line starts at one day of sales, rounded down, and is edited by hand. Filed as #4300.
+**Durable rule:** `quote.py` sets the starting amount when a line has no quantity; the dialog only edits it. Describe that before filing a request about amounts.
+**Skill update:** extended the market page row.
+
 ## 2027-01-01 — Hourly triage: stuck on the wrong Discord account when refreshing a character
 
 **Category:** pulse.technology (one new ticket; tickets already answered or handled by a person skipped)
